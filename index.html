@@ -1218,6 +1218,7 @@ const MatchLineups = (() => {
             <img class="blancos-banner" src="https://media.base44.com/images/public/6a91620bb63bd7c1b5a2d9e8/0a36110dd_717f280bed475230e0023ddf508c79d1_tplv-tiktokx-cropcenter_1080_1080-removebg-preview.png" alt="הבלאנקוס">
             <h1>ניחושי הבלאנקוס לשנת 26/27</h1>
             <p class="subtitle">עונת 2026/27 • Hala Madrid y nada más</p>
+            <div class="nm-row" id="nmRow">
             <div class="next-match-widget nmx" id="headerNextMatchWidget">
                 <div class="nmx-top"><span class="nmx-label"><i class="nmx-pulse"></i>המשחק הבא</span><span id="hnmComp"></span></div>
                 <div class="nm-teams-name nmx-teams" id="hnmTeamsContainer"><span>טוען משחק הבא...</span></div>
@@ -1228,6 +1229,7 @@ const MatchLineups = (() => {
                     <button class="nmx-ghost lineup-open-btn" id="hnmLineupBtn" style="display:none" onclick="openLineup(targetNextMatchId)"><svg class="lineup-button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v16M3 9h3v6H3m18-6h-3v6h3" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/></svg><span>הרכבים</span></button>
                     <button class="nmx-ghost" onclick="BlancosNotify.sendTest()" title="בדיקת התראה">🔔</button>
                 </div>
+            </div>
             </div>
             <div class="live-match-widget" id="liveMatchWidget"></div>
         </div>
@@ -3335,7 +3337,7 @@ const MatchLineups = (() => {
     async function ziteMatchDetails(id, date) {
         const key = (id || "") + "|" + (date || "");
         const c = ziteMatchCache[key];
-        if (c && (c.finished || Date.now() - c.at < 30000)) return c.res;
+        if (c && (c.finished || Date.now() - c.at < 12000)) return c.res;
         const r = await fetch(ZITE_MATCH_URL, { method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ inputs: { matchId: id ? String(id) : undefined, date: date || undefined }, mode: "live" }), signal: AbortSignal.timeout(20000) });
         if (!r.ok) return null;
@@ -3554,7 +3556,7 @@ const MatchLineups = (() => {
         };
         return { available: true, confirmed: true, home: team(true), away: team(false), source: "tsdb" };
     }
-    async function tsdbTimeline(m) {
+    async function tsdbTimelineRaw(m) {
         const ev = await tsdbEventFor(m);
         if (!ev) throw new Error("no event");
         const j = await fetch(`https://www.thesportsdb.com/api/v1/json/${TSDB_KEY}/lookuptimeline.php?id=${ev.idEvent}`).then(r => r.json());
@@ -3566,7 +3568,8 @@ const MatchLineups = (() => {
             return { min: (t.intTime || "") + "′", icon, text, _t: Number(t.intTime) || 0 };
         }).filter(Boolean).sort((a, b) => b._t - a._t);
     }
-    window.tsdbTimeline = m => espnTimeline(m).then(l => l.length ? l : tsdbTimeline(m)).catch(() => tsdbTimeline(m));
+    /* גיבוי לציר הזמן: ESPN ואז TheSportsDB. (הפונקציה הפנימית נקראת tsdbTimelineRaw כדי שהשם הגלובלי לא יידרס ויקרא לעצמו בלולאה אינסופית) */
+    window.tsdbTimeline = m => espnTimeline(m).then(l => l.length ? l : tsdbTimelineRaw(m)).catch(() => tsdbTimelineRaw(m));
     async function loadLineups(m) {
         if (!matchKickoff(m) || lineupCache[m.id]?.loading) return;
         lineupCache[m.id] = { ...(lineupCache[m.id] || {}), loading: true };
@@ -3758,7 +3761,7 @@ const MatchLineups = (() => {
         return `<section class="live-pitch"><h3>הרכבים בלייב</h3>${teams.length ? pitchesHTML(m, teams, "live") : '<p class="lineup-status">ההרכבים עדיין לא זמינים</p>'}</section>`;
     }
     let ratingsMatchId = null;
-    let ratingsPanelOpen = true;
+    let ratingsPanelOpen = false; /* סגור כברירת מחדל — נפתח רק בלחיצה */
     let ratingsTeamIndex = 0;
     function ratingMatch(entry) {
         const [home, away] = entry.header.teams;
@@ -3878,6 +3881,34 @@ const MatchLineups = (() => {
     });
     const playerMatchDialog = document.getElementById("playerMatchDialog");
     let selectedMatchPlayer = null;
+    /* חילופים: מי נכנס במקום מי, ובאיזו דקה — לפי אירועי החילופים של המשחק */
+    function substitutionsOf(m, playerId) {
+        const updates = pitchUpdates.get(m.id), id = String(playerId ?? ""), out = [];
+        if (!updates || !id) return out;
+        const evs = [...(updates.events || [])].sort((a, b) => (a.time || 0) - (b.time || 0) || (a.overloadTime || 0) - (b.overloadTime || 0));
+        for (const e of evs) {
+            if (!/sub/i.test(e.type || "") || !e.swap?.[0] || !e.swap?.[1]) continue;
+            const on = e.swap[0], off = e.swap[1];
+            const min = (e.timeStr != null ? e.timeStr : e.time) + (e.overloadTime ? "+" + e.overloadTime : "");
+            if (String(on.id) === id) out.push({ kind: "in", min, other: off });
+            else if (String(off.id) === id) out.push({ kind: "out", min, other: on });
+        }
+        return out;
+    }
+    function playerSubstitutionHTML(m, p) {
+        const updates = pitchUpdates.get(m.id);
+        const photo = x => lineupImage(x?.photo || (x?.id && updates?.players.get(String(x.id))?.photo) || (x?.name ? photoLookup(x.name) : ""));
+        const face = (x, cls) => { const src = photo(x); return `<span class="sub-face ${cls || ""}">${src ? `<img src="${src}" alt="" onerror="this.remove()">` : ""}<em>${lineupEsc(photoInitials(x?.name || "?"))}</em></span>`; };
+        const subs = substitutionsOf(m, p.id);
+        const hero = `<div class="pm-hero">${face(p, "pm-face")}<div class="pm-hero-txt"><b>${lineupEsc(p.name)}</b><small>${lineupEsc(p.team || "")}${p.number ? " · #" + lineupEsc(p.number) : ""}</small></div></div>`;
+        const rows = subs.map(s => {
+            const other = updates?.players.get(String(s.other.id)) || s.other;
+            const label = s.kind === "in" ? "נכנס כמחליף" : "הוחלף";
+            const rel = s.kind === "in" ? "במקום" : "על ידי";
+            return `<div class="sub-banner ${s.kind}"><span class="sub-ico" aria-hidden="true">${s.kind === "in" ? "↗" : "↘"}</span><div class="sub-main"><b>${label} · דקה <bdi dir="ltr">${lineupEsc(s.min)}′</bdi></b><span>${rel}</span></div><div class="sub-other">${face({ ...other, name: other.name || s.other.name })}<bdi>${lineupEsc(other.name || s.other.name || "")}</bdi></div></div>`;
+        }).join("");
+        return hero + rows;
+    }
     function updatePlayerMatchDialog() {
         if (!selectedMatchPlayer) return;
         const { m, initial, team } = selectedMatchPlayer;
@@ -3888,12 +3919,13 @@ const MatchLineups = (() => {
         const p = byId || (byName.length === 1 ? byName[0] : initial);
         document.getElementById("playerMatchName").textContent = p.name;
         const quick = playerMetaHTML(p);
+        const subHTML = playerSubstitutionHTML(m, p);
         const stats = (p.stats || []).map(group => `<section class="player-match-stat"><h3>${lineupEsc(group.title)}</h3><dl>${group.rows.map(row => `<div><dt>${lineupEsc(row.label)}</dt><dd>${lineupEsc(row.text)}</dd></div>`).join("")}</dl></section>`).join("");
         const state = matchDetailsStates.get(m.id);
         let empty = '<p>אין עדיין נתונים מפורטים לשחקן במשחק הזה.</p>';
         if (state === "loading") empty = '<p role="status">טוען נתוני שחקן…</p>';
         else if (state === "error") empty = '<p role="status">לא הצלחנו לטעון את נתוני המשחק.</p><button type="button" class="player-stats-retry" data-player-retry>נסו שוב</button>';
-        setHTML(document.getElementById("playerMatchBody"), `<p>${lineupEsc(team)} ${quick}</p>` + (stats || empty));
+        setHTML(document.getElementById("playerMatchBody"), subHTML + `<p>${lineupEsc(team)} ${quick}</p>` + (stats || empty));
     }
     document.addEventListener("click", event => {
         const button = event.target.closest("[data-player-match]");
@@ -4077,7 +4109,8 @@ const MatchLineups = (() => {
     ".xa-btn{margin-top:10px;width:100%;border:1px solid var(--gold-accent,#d4a32e);background:none;color:#f4d47c;border-radius:10px;padding:8px;font-weight:700;cursor:pointer;font-family:inherit;}" +
     ".xa-ev{margin-top:10px;border-top:1px solid var(--border-color,#123830);padding-top:8px;}" +
     ".xa-ev div{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:.88rem;}" +
-    ".xa-ev .xa-min{flex:0 0 42px;font-family:'JetBrains Mono',monospace;color:#f4d47c;font-weight:700;}";
+    ".xa-ev .xa-min{flex:0 0 42px;font-family:'JetBrains Mono',monospace;color:#f4d47c;font-weight:700;}" +
+    ".xa-ev .xa-upd{display:block;text-align:center;font-size:.7rem;color:var(--text-muted,#8fa89e);padding-top:6px;}";
   var timelineFailures = new Set();
   var openEvents = {}, evCache = {}, evBusy = {}, lastLive = "", lastBar = "";
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -4167,16 +4200,23 @@ const MatchLineups = (() => {
   window.matchLivePanel = m => chipsHTML(m,liveActualFor(m)) + eventsHTML(m.id);
   function eventsHTML(id) {
     var list = evCache[id];
-    if (!list && timelineFailures.has(id)) return "ציר הזמן אינו זמין — מנסה שוב";
+    if (!list && timelineFailures.has(id)) return "<div class='xa-ev'><div>⚠️ ציר הזמן אינו זמין כרגע — מנסה שוב אוטומטית</div></div>";
     if (list === undefined) return "<div class='xa-ev'><div>⏳ טוען ציר זמן…</div></div>";
-    if (!list.length) return "<div class='xa-ev'><div>עדיין אין אירועים (גולים, כרטיסים, חילופים) — מתעדכן אוטומטית</div></div>";
-    return "<div class='xa-ev'>" + list.map(function (e) { return "<div><span class='xa-min'>" + esc(e.min) + "</span><span>" + e.icon + " " + esc(e.text) + "</span></div>"; }).join("") + "</div>";
+    var upd = evUpdated[id] ? "<div class='xa-upd'>🔄 מתעדכן אוטומטית · עודכן " + new Date(evUpdated[id]).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Jerusalem" }) + "</div>" : "";
+    if (!list.length) return "<div class='xa-ev'><div>עדיין אין אירועים (גולים, כרטיסים, חילופים) — מתעדכן אוטומטית</div>" + upd + "</div>";
+    return "<div class='xa-ev'>" + list.map(function (e) { return "<div><span class='xa-min'>" + esc(e.min) + "</span><span>" + e.icon + " " + esc(e.text) + "</span></div>"; }).join("") + upd + "</div>";
   }
   const eventFetchTimes = new Map();
+  var evUpdated = {};
+  function commitEvents(id, list) {
+    list = Array.isArray(list) ? list : [];
+    if (!list.length && evCache[id] && evCache[id].length) { evUpdated[id] = Date.now(); return; } /* לא מוחקים ציר זמן קיים בגלל תשובה ריקה */
+    evCache[id] = list; evUpdated[id] = Date.now();
+  }
   function loadEvents(m, force = false) {
     const old = pitchUpdates.get(m.id);
     if (evBusy[m.id]) return evBusy[m.id];
-    if (!force && (old?.status?.finished || Date.now() - (eventFetchTimes.get(m.id) || 0) < 12000)) return Promise.resolve();
+    if (!force && (old?.status?.finished || Date.now() - (eventFetchTimes.get(m.id) || 0) < 10000)) return Promise.resolve();
     eventFetchTimes.set(m.id, Date.now());
     matchDetailsStates.set(m.id, "loading");
     updatePlayerMatchDialog();
@@ -4189,24 +4229,30 @@ const MatchLineups = (() => {
       matchDetailsStates.set(m.id, "ready");
       timelineFailures.delete(m.id);
       const ev = updates.events;
-      evCache[m.id] = (Array.isArray(ev) ? ev : []).map(function (e) {
+      const primaryList = (Array.isArray(ev) ? ev : []).map(function (e) {
         var icon = eventIcon(e); if (!icon) return null;
         var name = e.nameStr || (e.player && e.player.name) || e.fullName || "";
         var min = (e.timeStr != null ? e.timeStr : e.time);
         if (e.overloadTime) min = min + "+" + e.overloadTime;
         var text = name;
-        if (icon === "🔄" && e.swap && e.swap[0] && e.swap[1]) text = (e.swap[0].name || "") + " ⟵ " + (e.swap[1].name || "");
+        if (icon === "🔄" && e.swap && e.swap[0] && e.swap[1]) text = "נכנס: " + (e.swap[0].name || "") + " · יצא: " + (e.swap[1].name || "");
         if (icon === "⚽" && e.homeScore != null && e.awayScore != null) {
           var [_a, _b] = e.newScore || [e.homeScore, e.awayScore];
           if (Number(updates.scoreTeams?.[0]?.id) !== 8633) { var _t = _a; _a = _b; _b = _t; }
           text += " (" + _a + "-" + _b + ")";
         }
+        var tmName = e.isHome === true ? updates.scoreTeams?.[0]?.name : e.isHome === false ? updates.scoreTeams?.[1]?.name : "";
+        if (tmName) text += " · " + tmName;
         return { min: min + "′", icon: icon, text: text };
       }).filter(Boolean).reverse();
+      /* השרת הראשי ריק (עיכוב בעדכון) — מנסים מקור גיבוי כדי שהציר לא יישאר תקוע */
+      if (primaryList.length || !window.tsdbTimeline) { commitEvents(m.id, primaryList); return; }
+      return window.tsdbTimeline(m).then(function (fb) { commitEvents(m.id, fb && fb.length ? fb : primaryList); })
+        .catch(function () { commitEvents(m.id, primaryList); });
     }).catch(function () {
       /* שרת פרטי המשחק לא זמין — ציר זמן מ-ESPN */
       if (!window.tsdbTimeline) { matchDetailsStates.set(m.id, "error"); timelineFailures.add(m.id); return; }
-      return window.tsdbTimeline(m).then(function (list) { evCache[m.id] = list; timelineFailures.delete(m.id); matchDetailsStates.set(m.id, "ready"); })
+      return window.tsdbTimeline(m).then(function (list) { commitEvents(m.id, list); timelineFailures.delete(m.id); matchDetailsStates.set(m.id, "ready"); })
         .catch(function () { matchDetailsStates.set(m.id, "error"); timelineFailures.add(m.id); });
     }).finally(function () {
       delete evBusy[m.id];
@@ -4274,6 +4320,8 @@ const MatchLineups = (() => {
   window.xaRefresh = function () { tick(); };
   setInterval(slow, 30000);
   setInterval(function () { try { if (ready()) refreshOpenEvents(); } catch (e) {} }, 15000);
+  document.addEventListener("visibilitychange", function () { try { if (!document.hidden && ready()) { eventFetchTimes.clear(); refreshOpenEvents(); } } catch (e) {} });
+  window.addEventListener("online", function () { try { if (ready()) { eventFetchTimes.clear(); refreshOpenEvents(); } } catch (e) {} });
   setTimeout(slow, 4000);
 })();
 </script>
@@ -4310,6 +4358,380 @@ const MatchLineups = (() => {
     } catch (e) {}
   }
   setInterval(tick, 3000);
+})();
+</script>
+
+<style id="bx2CSS">
+/* ===== עיצוב 2026 — ירוק-זהב, נקי, מותאם לטלפון ===== */
+:root{--bx-gold:#f3c65d;--bx-gold2:#d4a32e;--bx-line:rgba(243,198,93,.16);--bx-glass:rgba(10,40,34,.72);--bx-deep:#04120f}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bx-deep)!important;padding:0!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 50% -120px,rgba(243,198,93,.16),transparent 70%),radial-gradient(700px 600px at 110% 40%,rgba(22,78,66,.45),transparent 70%),radial-gradient(600px 500px at -10% 80%,rgba(22,78,66,.35),transparent 70%)}
+/* מסגרת חיצונית — מסירים את הקופסה הכפולה */
+.main-container{max-width:100%!important;width:100%!important;box-sizing:border-box!important;margin:0 auto!important;padding:0 20px 90px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+header{padding:28px 0 8px!important;margin-bottom:6px!important;border:0!important;box-shadow:none!important;background:transparent!important}
+header:before,header:after{display:none!important}
+.blancos-banner{max-height:92px!important;max-width:240px!important;margin-bottom:10px!important;animation:none!important}
+h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important;margin-bottom:6px!important}
+.subtitle{display:inline-block;padding:5px 14px;border-radius:999px;border:1px solid var(--bx-line);background:rgba(243,198,93,.06);font-size:.68rem!important;letter-spacing:2px}
+/* כרטיס המשחק הבא */
+.next-match-widget.nmx{max-width:560px!important;width:100%!important;margin:22px auto 0!important;padding:22px 22px 18px!important;border-radius:28px!important;border:1px solid var(--bx-line)!important;background:linear-gradient(180deg,rgba(16,58,49,.95),rgba(6,26,22,.97))!important;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset!important;overflow:hidden;position:relative}
+.next-match-widget.nmx:before{content:"";position:absolute;left:50%;top:-140px;width:420px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(243,198,93,.22),transparent);pointer-events:none}
+.next-match-widget.nmx > *{position:relative}
+.nmx-label{font-size:.7rem!important;letter-spacing:1.5px!important}
+.nmx-teams{margin:6px 0 2px}
+.nmx-team img{width:74px!important;height:74px!important}
+.nmx-team b{font-size:1.1rem!important}
+.nmx-vs{border:0!important;background:rgba(243,198,93,.1)!important;color:var(--bx-gold)!important;padding:6px 12px!important}
+.nmx-info{display:inline-flex!important;align-self:center;margin:0 auto;padding:6px 14px;border-radius:999px;background:rgba(3,16,13,.55);font-size:.8rem!important;color:#cfe3da!important}
+.nmx-timer{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important;max-width:360px;width:100%;margin:4px auto 0}
+.nmx-timer > *{min-width:0!important;width:auto!important;padding:10px 0 8px!important;border-radius:16px!important;background:rgba(3,16,13,.6)!important;border:1px solid var(--bx-line)!important;box-shadow:none!important}
+.nmx-actions{display:flex!important;gap:10px!important;justify-content:center;max-width:360px;width:100%;margin:6px auto 0}
+.nmx-cta{flex:1;min-height:50px;border-radius:16px!important;font-size:1rem!important;background:linear-gradient(135deg,#ffd978,#d4a32e)!important;box-shadow:0 14px 30px -12px rgba(243,198,93,.6)!important}
+.nmx-ghost{min-height:50px;min-width:50px;border-radius:16px!important;background:rgba(3,16,13,.55)!important;border:1px solid var(--bx-line)!important}
+/* כושר וראש בראש בתוך הכרטיס */
+#bxInsights{margin-top:16px;padding-top:6px;border-top:1px dashed var(--bx-line)}
+#bxInsights:empty{display:none}
+.bx-toggle{display:block;width:auto!important;margin:12px auto 0!important;min-height:0!important;padding:7px 16px!important;border-radius:999px!important;border:1px solid var(--bx-line)!important;background:rgba(243,198,93,.07)!important;color:var(--bx-gold)!important;font:800 .76rem var(--font-body)!important}
+.nmx .bx-card{margin:12px 0 0!important;padding:14px!important;border-radius:18px!important;border:1px solid var(--bx-line)!important;background:rgba(3,16,13,.45)!important;box-shadow:none!important}
+.bx-mini{display:grid;gap:8px}
+/* כל שאר הכרטיסים באתר */
+.live-match-widget{max-width:560px!important}
+.admin-panel,.scoreboard,.stats-card,.ratings-panel,.xa-card,.live-pitch,.bx-card{border-radius:24px!important;border:1px solid var(--bx-line)!important;background:var(--bx-glass)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 20px 50px -25px rgba(0,0,0,.8)!important}
+.admin-panel{max-width:900px;margin:22px auto 0!important}
+.scoreboard,.stats-card,.ratings-panel{max-width:900px;margin-left:auto!important;margin-right:auto!important}
+.scoreboard{margin-top:18px!important;padding:18px!important}
+.bx-card{max-width:560px}
+.filter-bar{max-width:900px;margin:22px auto 14px!important;padding:5px;border-radius:999px;background:rgba(3,16,13,.6);border:1px solid var(--bx-line);display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-btn{flex:1 0 auto;white-space:nowrap;border:0!important;border-radius:999px!important;background:transparent!important;color:#b9d2c7!important;padding:9px 14px!important;font-weight:800!important}
+.filter-btn.active{background:linear-gradient(135deg,#ffd978,#d4a32e)!important;color:#051613!important;box-shadow:0 6px 18px -8px rgba(243,198,93,.7)!important}
+.match-card,.mobile-card{border-radius:22px!important;border:1px solid var(--bx-line)!important;background:linear-gradient(180deg,rgba(14,52,44,.9),rgba(6,26,22,.92))!important;box-shadow:0 16px 40px -24px rgba(0,0,0,.8)!important}
+.match-card-actual{border-radius:14px!important;background:rgba(3,16,13,.55)!important;border-color:var(--bx-line)!important}
+.table-wrapper{border-radius:22px!important;border:1px solid var(--bx-line)!important;overflow:auto}
+.xa-ev > div{border-radius:12px;padding:8px 12px!important;margin-bottom:5px;background:rgba(3,16,13,.5)}
+.xa-ev > .xa-upd{background:transparent;padding:4px 0 0!important;margin:0}
+.xa-min{display:inline-block;min-width:46px;color:var(--bx-gold);font-family:var(--font-mono);font-weight:800}
+.xa-btn{border-radius:14px!important}
+/* טלפון */
+@media (max-width:640px){
+  .main-container{padding:0 12px 96px!important}
+  header{padding:18px 0 4px!important}
+  .blancos-banner{max-height:64px!important}
+  .next-match-widget.nmx{padding:18px 14px 14px!important;border-radius:24px!important;margin-top:16px!important}
+  .nmx-team img{width:58px!important;height:58px!important}
+  .nmx-team b{font-size:.95rem!important}
+  .nmx-timer{gap:6px!important}
+  .admin-panel,.scoreboard,.stats-card,.ratings-panel,.xa-card,.live-pitch,.bx-card{border-radius:20px!important}
+  .scoreboard{padding:14px!important}
+  .bx-stat{grid-template-columns:38px 1fr 38px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.bx-tabs{background:rgba(3,16,13,.6);border:1px solid var(--bx-line)}
+.bx-tabs::-webkit-scrollbar{display:none}
+.bx-tabs button{border:0;background:transparent;color:#b9d2c7;cursor:pointer}
+.bx-tabs button.on{background:linear-gradient(135deg,#ffd978,#d4a32e);color:#051613;box-shadow:0 6px 16px -8px rgba(243,198,93,.7)}
+.bx-pane{animation:bxIn .25s ease}
+@keyframes bxIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bx-sub{text-align:center;color:var(--text-muted);font-size:.74rem;font-weight:700;margin-bottom:6px}
+.bx-h2h{margin-top:0!important}
+.bx-table{display:grid;gap:4px}
+.bx-tr{display:grid;grid-template-columns:28px 1fr 36px 46px 40px;gap:6px;align-items:center;padding:8px 10px;border-radius:12px;background:rgba(3,16,13,.45);font-size:.82rem;text-align:center}
+.bx-tr .bx-tn{text-align:start;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-th{background:transparent;color:var(--text-muted);font-size:.7rem;font-weight:800}
+.bx-hl{background:rgba(243,198,93,.14);outline:1px solid rgba(243,198,93,.35)}
+.bx-tr b{color:var(--bx-gold);font-family:var(--font-mono)}
+.bx-stars{display:grid;gap:12px}
+.bx-stars-name{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.85rem;margin-bottom:6px}
+.bx-stars-name img{width:20px;height:20px;object-fit:contain}
+.bx-star{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(3,16,13,.45);margin-bottom:6px}
+.bx-star .bx-ph{position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a6a5b,#123b32);border:2px solid rgba(243,198,93,.55);box-shadow:0 6px 16px -8px rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center}
+.bx-ph em{font:800 1rem var(--font-body);font-style:normal;color:var(--bx-gold);letter-spacing:1px}
+.bx-ph.has em{display:none}
+.bx-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;animation:bxIn .3s ease}
+.bx-star span{flex:1;min-width:0;display:grid;font-weight:800;font-size:.86rem}
+.bx-star small{color:var(--text-muted);font-size:.7rem;font-weight:700}
+.bx-star b{font:800 1.2rem var(--font-mono);color:var(--bx-gold)}
+/* ===== לקראת המשחק — עיצוב מלא ===== */
+#bxInsights{display:block;max-width:560px;width:100%;margin:14px auto 0!important;padding:0!important;border:0!important;box-sizing:border-box}
+#bxInsights:empty{display:none}
+.bx-card{box-sizing:border-box;width:100%;margin:14px auto;padding:16px;color:var(--text-main,#f0ede6);direction:rtl;text-align:right;font-family:var(--font-body)}
+.bx-pre{margin:0 auto!important;padding:16px 14px 14px;position:relative;overflow:hidden}
+.bx-pre:before{content:"";position:absolute;left:50%;top:-90px;width:320px;height:160px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(243,198,93,.16),transparent);pointer-events:none}
+.bx-pre > *{position:relative}
+.bx-title{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font:800 1.05rem var(--font-body);color:var(--bx-gold);margin:0 0 14px;line-height:1.3}
+.bx-title small{display:block;font-size:.74rem;font-weight:700;color:var(--text-muted,#8fa89e)}
+.bx-pane .bx-title{font-size:.92rem;color:#e9f3ee;margin-bottom:12px}
+.bx-tabs{display:flex;gap:4px;padding:4px;border-radius:20px;overflow:visible;margin-bottom:14px}
+.bx-tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;border-radius:16px;font:800 .74rem/1.15 var(--font-body);white-space:normal;text-align:center;transition:background .2s,color .2s}
+.bx-tabs button i{font-style:normal;font-size:1.05rem;line-height:1}
+.bx-tabs button span{display:block;max-width:100%}
+.bx-tabs button:not(.on):active{background:rgba(243,198,93,.1)}
+.bx-pane{min-height:120px}
+.bx-pane:empty:before{content:"אין נתונים זמינים";display:block;text-align:center;color:var(--text-muted);padding:24px 0;font-size:.85rem}
+/* ראש בראש */
+.bx-sub{font-size:.76rem;margin-bottom:10px}
+.bx-h2h-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.bx-h2h-sum span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:rgba(3,16,13,.55);border:1px solid var(--bx-line);font-size:.72rem;font-weight:700;color:#b9d2c7;text-align:center}
+.bx-h2h-sum span b{font:800 1.6rem/1 var(--font-mono);color:var(--bx-gold)}
+.bx-h2h-sum span:nth-child(1) b{color:#7dffb0}
+.bx-h2h-sum span:nth-child(3) b{color:#ff8a8f}
+.bx-h2h-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:10px;row-gap:2px;direction:ltr;padding:10px 12px;margin-bottom:6px;border-radius:14px;background:rgba(3,16,13,.45);font-size:.82rem;font-weight:700}
+.bx-h2h-row > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bx-h2h-row > span:first-child{text-align:right}
+.bx-h2h-row > span:nth-child(3){text-align:left}
+.bx-h2h-row b{font:800 .95rem var(--font-mono);color:var(--bx-gold);padding:3px 10px;border-radius:999px;background:rgba(243,198,93,.1);white-space:nowrap}
+.bx-h2h-row small{grid-column:1/-1;text-align:center;font-size:.68rem;color:var(--text-muted);font-weight:700;direction:rtl}
+/* כושר */
+.bx-form{display:grid;gap:8px}
+.bx-form-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(3,16,13,.45)}
+.bx-name{display:flex;align-items:center;gap:8px;min-width:0;font-weight:800;font-size:.86rem}
+.bx-name img{width:26px;height:26px;object-fit:contain;flex:0 0 auto}
+.bx-dots{display:flex;gap:6px;direction:ltr;flex:0 0 auto}
+.bx-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:.78rem;font-weight:800;color:#04120f}
+.bx-dot.bx-W{background:#3fd488}
+.bx-dot.bx-D{background:#b7c4be}
+.bx-dot.bx-L{background:#ef5a60;color:#fff}
+.bx-pane .bx-title small{font-size:.68rem}
+/* טבלה */
+.bx-tr{grid-template-columns:26px minmax(0,1fr) 34px 44px 38px}
+.bx-th b{color:var(--text-muted)}
+/* סטטיסטיקה חיה */
+.bx-teams{display:flex;justify-content:space-between;align-items:center;direction:ltr;margin:0 0 12px;font-weight:800;font-size:.86rem}
+.bx-teams span{display:flex;align-items:center;gap:6px;min-width:0}
+.bx-teams img{width:24px;height:24px;object-fit:contain}
+.bx-stat{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;direction:ltr;margin-bottom:10px}
+.bx-stat > b{font:800 .95rem var(--font-mono);color:#f0ede6;text-align:center}
+.bx-mid{min-width:0}
+.bx-lbl{text-align:center;font-size:.72rem;font-weight:700;color:var(--text-muted);margin-bottom:4px;direction:rtl}
+.bx-bars{display:flex;gap:3px;height:6px}
+.bx-bars i{display:block;height:100%;border-radius:999px;background:rgba(143,168,158,.45);transition:width .4s}
+.bx-bars i:first-child{background:linear-gradient(90deg,#ffd978,#d4a32e)}
+/* כוכבים */
+.bx-stars-team + .bx-stars-team{margin-top:4px}
+/* חלון שחקן: תמונה + חילופים */
+.pm-hero{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pm-hero-txt{display:grid;gap:2px}.pm-hero-txt b{font-size:1.05rem}.pm-hero-txt small{color:var(--text-muted);font-weight:700}
+.sub-face{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2a6a5b,#123b32);border:2px solid rgba(243,198,93,.5)}
+.sub-face.pm-face{width:60px;height:60px}
+.sub-face em{font:800 .8rem var(--font-body);font-style:normal;color:var(--bx-gold)}
+.sub-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.sub-banner{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(3,16,13,.55)}
+.sub-banner.in{border-color:rgba(63,212,136,.45);background:rgba(20,70,45,.4)}
+.sub-banner.out{border-color:rgba(239,90,96,.45);background:rgba(70,25,28,.4)}
+.sub-ico{font-size:1.4rem;font-weight:800}.sub-banner.in .sub-ico{color:#7dffb0}.sub-banner.out .sub-ico{color:#ff8a8f}
+.sub-main{display:grid;gap:2px;flex:1;min-width:0}.sub-main b{font-size:.88rem}.sub-main span{font-size:.74rem;color:var(--text-muted);font-weight:700}
+.sub-other{display:flex;align-items:center;gap:8px;min-width:0;font-weight:800;font-size:.84rem}
+
+@media (max-width:640px){
+  .bx-card{padding:14px 12px}
+  .bx-tabs button{font-size:.7rem}
+  .bx-h2h-row{font-size:.78rem;padding:9px 10px}
+  .bx-dot{width:26px;height:26px}
+}
+
+
+/* ===== שורה משותפת: המשחק הבא + לקראת המשחק ===== */
+.nm-row{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:18px;width:100%;max-width:1160px;margin:22px auto 0;box-sizing:border-box}
+.nm-row > .next-match-widget.nmx{flex:1 1 420px;width:auto!important;max-width:560px!important;margin:0!important}
+.nm-row > #bxInsights{flex:1 1 420px;width:auto!important;max-width:560px!important;margin:0!important}
+.nm-row > #bxInsights .bx-card{margin:0 auto}
+@media (max-width:900px){
+  .nm-row{flex-direction:column;align-items:center;gap:14px}
+  .nm-row > .next-match-widget.nmx,.nm-row > #bxInsights{flex:0 0 auto;width:100%!important}
+}
+/* טבלה ברוחב מלא */
+.table-wrapper{width:100%!important;max-width:100%!important}
+.table-wrapper table{width:100%!important}
+</style>
+<script>
+/* ===== סטטיסטיקה חיה + ראש בראש וכושר אחרון (ESPN, חינמי) ===== */
+(function () {
+  var B = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
+  var LGS = ["esp.1", "uefa.champions", "esp.copa_del_rey", "esp.super_cup", "fifa.cwc", "club.friendly"];
+  var evCache = {}, sumCache = {};
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function dayShift(d, n) { var t = Date.parse(d + "T00:00:00Z"); return isNaN(t) ? "" : new Date(t + n * 864e5).toISOString().slice(0, 10); }
+  async function eventFor(m) {
+    var day = matchDateStr(m); if (!day) return null;
+    if (evCache[day]) return evCache[day];
+    for (var d of [day, dayShift(day, -1), dayShift(day, 1)]) {
+      if (!d) continue;
+      var res = await Promise.all(LGS.map(function (lg) { return fetch(B + lg + "/scoreboard?dates=" + d.replace(/-/g, "")).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (j) { return (j.events || []).map(function (e) { e.__lg = lg; return e; }); }); }));
+      var ev = res.flat().find(function (e) { return ((e.competitions || [])[0] || {}).competitors && e.competitions[0].competitors.some(function (c) { return String(c.team && c.team.id) === "86"; }); });
+      if (ev) return (evCache[day] = ev);
+    }
+    return null;
+  }
+  async function summary(m, maxAge) {
+    var c = sumCache[m.id]; if (c && Date.now() - c.at < maxAge) return c.data;
+    var ev = await eventFor(m); if (!ev) return null;
+    var data = await fetch(B + ev.__lg + "/summary?event=" + ev.id, { cache: "no-store" }).then(function (r) { return r.json(); });
+    sumCache[m.id] = { at: Date.now(), data: data }; return data;
+  }
+  function realFirst(list, getId) { return list.slice().sort(function (a, b) { return (getId(b) === "86") - (getId(a) === "86"); }); }
+  /* --- סטטיסטיקה חיה --- */
+  var STATS = [["possessionPct", "החזקת כדור", "%"], ["totalShots", "בעיטות"], ["shotsOnTarget", "בעיטות למסגרת"], ["wonCorners", "קרנות"], ["saves", "הצלות"], ["foulsCommitted", "עבירות"], ["offsides", "נבדלים"], ["yellowCards", "צהובים"], ["redCards", "אדומים"]];
+  function liveNow() {
+    if (typeof currentMatches === "undefined") return null;
+    var now = Date.now();
+    return currentMatches.filter(function (m) { var k = m && matchKickoff(m); return k && now >= k && now <= k + 3 * 36e5; })[0] || null;
+  }
+  function statsHTML(sum) {
+    var teams = realFirst((sum.boxscore && sum.boxscore.teams) || [], function (t) { return String(t.team && t.team.id); });
+    if (teams.length !== 2) return "";
+    var val = function (t, k) { var s = (t.statistics || []).find(function (x) { return x.name === k; }); return s ? Number(s.displayValue) : null; };
+    var rows = STATS.map(function (st) {
+      var a = val(teams[0], st[0]), b = val(teams[1], st[0]); if (a == null || b == null) return "";
+      var tot = a + b, pa = tot ? a / tot * 100 : 50;
+      return "<div class='bx-stat'><b>" + a + (st[2] || "") + "</b><div class='bx-mid'><div class='bx-lbl'>" + st[1] + "</div><div class='bx-bars'><i style='width:" + pa + "%'></i><i style='width:" + (100 - pa) + "%'></i></div></div><b>" + b + (st[2] || "") + "</b></div>";
+    }).join("");
+    if (!rows) return "";
+    var head = teams.map(function (t) { return "<span><img src='" + esc(t.team.logo) + "' alt=''>" + esc(t.team.shortDisplayName || t.team.displayName) + "</span>"; }).join("");
+    return "<div class='bx-card' id='bxLiveStats'><div class='bx-title'>📈 סטטיסטיקה חיה<small>מתעדכן כל 30 שניות</small></div><div class='bx-teams'>" + head + "</div>" + rows + "</div>";
+  }
+  var liveBusy = false, liveHTML = "";
+  async function renderLiveStats() {
+    var anchor = document.getElementById("xaLive") || document.getElementById("liveMatchWidget"); if (!anchor) return;
+    var slot = document.getElementById("bxLiveSlot");
+    if (!slot) { slot = document.createElement("div"); slot.id = "bxLiveSlot"; anchor.parentNode.insertBefore(slot, anchor.nextSibling); }
+    else if (slot.previousSibling !== anchor) anchor.parentNode.insertBefore(slot, anchor.nextSibling);
+    var m = liveNow();
+    if (!m) { if (liveHTML) { slot.innerHTML = ""; liveHTML = ""; } return; }
+    if (liveBusy || document.hidden) return; liveBusy = true;
+    try { var sum = await summary(m, 25000); var h = sum ? statsHTML(sum) : ""; if (h !== liveHTML) { slot.innerHTML = h; liveHTML = h; } } catch (e) {} finally { liveBusy = false; }
+  }
+  /* --- ראש בראש וכושר --- */
+  var insightFor = "", insightOpen = false;
+  function formHTML(sum) {
+    var rows = realFirst(sum.lastFiveGames || [], function (f) { return String(f.team && f.team.id); }).map(function (f) {
+      var dots = (f.events || []).slice(0, 5).reverse().map(function (e) {
+        var r = e.gameResult || "D", he = { W: "נ", D: "ת", L: "ה" }[r] || r;
+        return "<span class='bx-dot bx-" + r + "' title='" + esc((e.atVs || "") + " " + ((e.opponent || {}).displayName || "") + " " + (e.score || "")) + "'>" + he + "</span>";
+      }).join("");
+      var logo = (f.team.logos && f.team.logos[0] && f.team.logos[0].href) || f.team.logo || "";
+      return "<div class='bx-form-row'><span class='bx-name'>" + (logo ? "<img src='" + esc(logo) + "' alt=''>" : "") + esc(f.team.displayName) + "</span><span class='bx-dots'>" + dots + "</span></div>";
+    }).join("");
+    return rows ? "<div class='bx-title'>🔥 כושר ב-5 המשחקים האחרונים<small>נ=ניצחון ת=תיקו ה=הפסד</small></div><div class='bx-form'>" + rows + "</div>" : "";
+  }
+  function h2hHTML(sum) {
+    var ser = (sum.seasonseries || []).find(function (x) { return x.type === "head-to-head"; }) || (sum.seasonseries || [])[0];
+    var evs = ((ser && ser.events) || []).filter(function (e) { return e.statusType && e.statusType.completed; }).slice(0, 5);
+    if (!evs.length) return "";
+    var w = 0, d = 0, l = 0;
+    var rows = evs.map(function (e) {
+      var c = e.competitors || [], h = c.find(function (x) { return x.homeAway === "home"; }) || c[0], a = c.find(function (x) { return x.homeAway === "away"; }) || c[1];
+      var rm = [h, a].find(function (x) { return String(x.team.id) === "86"; }), op = rm === h ? a : h;
+      var rs = Number(rm && rm.score), os = Number(op && op.score);
+      if (rs > os) w++; else if (rs < os) l++; else d++;
+      var date = new Date(e.date).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" });
+      return "<div class='bx-h2h-row'><span>" + esc(h.team.displayName) + "</span><b>" + esc(h.score) + " - " + esc(a.score) + "</b><span>" + esc(a.team.displayName) + "</span><small>" + date + "</small></div>";
+    }).join("");
+    return "<div class='bx-h2h'><div class='bx-sub'>" + evs.length + " המפגשים האחרונים</div><div class='bx-h2h-sum'><span><b>" + w + "</b>ניצחונות ריאל</span><span><b>" + d + "</b>תיקו</span><span><b>" + l + "</b>הפסדים</span></div>" + rows + "</div>";
+  }
+  function tableHTML(sum) {
+    var g = (((sum.standings || {}).groups || [])[0] || {}).standings; var ent = (g && g.entries) || [];
+    if (!ent.length) return "";
+    var ids = ((sum.header || {}).competitions || [{}])[0].competitors || [];
+    var mine = ids.map(function (c) { return String(c.team && c.team.id); });
+    var stat = function (e, n) { var x = (e.stats || []).find(function (s) { return s.name === n; }); return x ? x.displayValue : ""; };
+    var idx = ent.map(function (e, i) { return mine.indexOf(String(e.id)) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; });
+    var show = {}; idx.forEach(function (i) { [i - 1, i, i + 1].forEach(function (j) { if (j >= 0 && j < ent.length) show[j] = 1; }); });
+    [0, 1, 2].forEach(function (j) { if (j < ent.length) show[j] = 1; });
+    var rows = Object.keys(show).map(Number).sort(function (x, y) { return x - y; }).map(function (i) {
+      var e = ent[i], hl = mine.indexOf(String(e.id)) >= 0;
+      return "<div class='bx-tr" + (hl ? " bx-hl" : "") + "'><span>" + (i + 1) + "</span><span class='bx-tn'>" + esc(e.team) + "</span><span>" + stat(e, "gamesPlayed") + "</span><span>" + stat(e, "pointDifferential") + "</span><b>" + stat(e, "points") + "</b></div>";
+    }).join("");
+    return "<div class='bx-table'><div class='bx-tr bx-th'><span>#</span><span class='bx-tn'>קבוצה</span><span>מש׳</span><span>הפרש</span><b>נק׳</b></div>" + rows + "</div>";
+  }
+  function starsHTML(sum) {
+    var teams = realFirst(sum.leaders || [], function (t) { return String(t.team && t.team.id); });
+    var label = { goalsLeaders: "⚽ מלך שערים", assistsLeaders: "🅰️ מלך בישולים" };
+    var out = teams.map(function (t) {
+      var items = (t.leaders || []).filter(function (l) { return label[l.name]; }).map(function (l) {
+        var p = (l.leaders || [])[0]; if (!p) return "";
+        var num = (String(p.shortDisplayValue || "").match(l.name === "goalsLeaders" ? /G:\s*(\d+)/ : /A:\s*(\d+)/) || [])[1] || "";
+        var pa = p.athlete || {}, es = (pa.headshot && pa.headshot.href) || ("https://a.espncdn.com/i/headshots/soccer/players/full/" + pa.id + ".png"), ini = String(pa.displayName || "?").split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+        return "<div class='bx-star'><div class='bx-ph' data-pn='" + esc(pa.displayName) + "' data-tn='" + esc(t.team && t.team.displayName) + "' data-es='" + esc(es) + "'><em>" + esc(ini) + "</em></div><span><small>" + label[l.name] + "</small>" + esc(p.athlete.displayName) + "</span><b>" + esc(num) + "</b></div>";
+      }).join("");
+      return items ? "<div class='bx-stars-team'><div class='bx-stars-name'><img src='" + esc(t.team.logo) + "' alt=''>" + esc(t.team.displayName) + "</div>" + items + "</div>" : "";
+    }).join("");
+    return out ? "<div class='bx-stars'>" + out + "</div>" : "";
+  }
+  var insTab = "h2h";
+  /* --- תמונות שחקנים: ESPN -> TheSportsDB -> ויקיפדיה, עם שמירה בזיכרון --- */
+  var photoMem = {};
+  function photoStored(n) { try { var v = JSON.parse(localStorage.getItem("bxph_" + n) || "null"); return v && Date.now() - v.at < 14 * 864e5 ? v : null; } catch (e) { return null; } }
+  function photoSave(n, url) { try { localStorage.setItem("bxph_" + n, JSON.stringify({ at: Date.now(), url: url })); } catch (e) {} }
+  function loads(url) { return new Promise(function (ok) { if (!url) return ok(false); var i = new Image(); i.onload = function () { ok(i.naturalWidth > 20); }; i.onerror = function () { ok(false); }; i.src = url; }); }
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  async function tsdbPhoto(name, team) {
+    if (typeof TSDB_KEY === "undefined") return "";
+    try {
+      var j = await fetch("https://www.thesportsdb.com/api/v1/json/" + TSDB_KEY + "/searchplayers.php?p=" + encodeURIComponent(name)).then(function (r) { return r.json(); });
+      var list = (j && j.player) || [], tn = norm(team).split(/\s+/)[0];
+      var best = list.find(function (x) { return norm(x.strPlayer) === norm(name) && norm(x.strTeam).indexOf(tn) >= 0; }) || list.find(function (x) { return norm(x.strPlayer) === norm(name) && String(x.strSport) === "Soccer"; });
+      return best ? (best.strCutout || best.strThumb || "") : "";
+    } catch (e) { return ""; }
+  }
+  async function wikiPhoto(name) {
+    try {
+      var j = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(name.replace(/\s+/g, "_"))).then(function (r) { return r.ok ? r.json() : null; });
+      if (!j || j.type !== "standard" || !/footballer|soccer/i.test((j.description || "") + " " + (j.extract || ""))) return "";
+      return (j.thumbnail && j.thumbnail.source) || "";
+    } catch (e) { return ""; }
+  }
+  function resolvePhoto(name, team, es) {
+    if (photoMem[name]) return photoMem[name];
+    var st = photoStored(name);
+    if (st) return (photoMem[name] = Promise.resolve(st.url));
+    return (photoMem[name] = (async function () {
+      var cands = [es, function () { return tsdbPhoto(name, team); }, function () { return wikiPhoto(name); }];
+      for (var i = 0; i < cands.length; i++) {
+        var u = typeof cands[i] === "function" ? await cands[i]() : cands[i];
+        if (u && await loads(u)) { photoSave(name, u); return u; }
+      }
+      delete photoMem[name]; return "";
+    })());
+  }
+  function hydratePhotos(root) {
+    root.querySelectorAll(".bx-ph[data-pn]").forEach(function (box) {
+      resolvePhoto(box.getAttribute("data-pn"), box.getAttribute("data-tn"), box.getAttribute("data-es")).then(function (u) {
+        if (!u || !box.isConnected || box.querySelector("img")) return;
+        var im = document.createElement("img"); im.alt = ""; im.src = u; box.appendChild(im); box.classList.add("has");
+      });
+    });
+  }
+  async function renderInsights() {
+    var box = document.getElementById("headerNextMatchWidget"); if (!box || typeof currentMatches === "undefined") return;
+    var id = typeof targetNextMatchId !== "undefined" ? targetNextMatchId : null;
+    var m = id && currentMatches.find(function (x) { return x && x.id === id; });
+    var slot = document.getElementById("bxInsights");
+    if (!slot) { slot = document.createElement("section"); slot.id = "bxInsights"; slot.setAttribute("aria-label", "לקראת המשחק"); box.parentNode.insertBefore(slot, box.nextSibling); }
+    if (!m) { slot.innerHTML = ""; insightFor = ""; return; }
+    if (insightFor === m.id) return; insightFor = m.id;
+    if (!slot.innerHTML) slot.innerHTML = "<div class='bx-card bx-pre'><div class='bx-title'>🎯 לקראת המשחק<small>טוען נתונים…</small></div></div>";
+    try {
+      var sum = await summary(m, 6 * 36e5);
+      if (insightFor !== m.id) return;
+      if (!sum) { slot.innerHTML = ""; setTimeout(function () { if (insightFor === m.id) insightFor = ""; }, 60000); return; }
+      var tabs = [["h2h", "⚔️ ראש בראש", h2hHTML(sum)], ["form", "🔥 כושר", formHTML(sum)], ["table", "🏆 טבלה", tableHTML(sum)], ["stars", "⭐ כוכבים", starsHTML(sum)]].filter(function (t) { return t[2]; });
+      if (!tabs.length) { slot.innerHTML = ""; return; }
+      if (!tabs.some(function (t) { return t[0] === insTab; })) insTab = tabs[0][0];
+      var draw = function () {
+        slot.innerHTML = "<div class='bx-card bx-pre'><div class='bx-title'>🎯 לקראת המשחק<small>" + esc(m.match) + "</small></div><div class='bx-tabs' role='tablist'>" +
+          tabs.map(function (t) { var sp = t[1].indexOf(" "); return "<button type='button' role='tab' aria-selected='" + (t[0] === insTab) + "' data-bxtab='" + t[0] + "' class='" + (t[0] === insTab ? "on" : "") + "'><i>" + t[1].slice(0, sp) + "</i><span>" + t[1].slice(sp + 1) + "</span></button>"; }).join("") +
+          "</div><div class='bx-pane'>" + tabs.find(function (t) { return t[0] === insTab; })[2] + "</div></div>";
+        slot.querySelectorAll("[data-bxtab]").forEach(function (btn) { btn.onclick = function () { insTab = btn.getAttribute("data-bxtab"); draw(); }; });
+        hydratePhotos(slot);
+      };
+      draw();
+    } catch (e) { insightFor = ""; }
+  }
+  setInterval(function () { try { renderLiveStats(); } catch (e) {} }, 30000);
+  setInterval(function () { try { renderInsights(); var s = document.getElementById("bxLiveSlot"), a = document.getElementById("xaLive"); if (s && a && s.previousSibling !== a) renderLiveStats(); } catch (e) {} }, 3000);
+  setTimeout(function () { renderLiveStats(); renderInsights(); }, 2500);
 })();
 </script>
 </body>
