@@ -2912,6 +2912,20 @@ const MatchLineups = (() => {
     /* ============================================================
        RENDER UI
        ============================================================ */
+    /* התוצאה שמוצגת בכרטיס ובטבלה — במשחק חי זו אותה תוצאה כמו בראש הדף */
+    function shownActual(m) {
+        if (getMatchStatus(m).isLive) return liveActualFor(m);
+        return currentData[`actual_${m.id}`] !== undefined ? currentData[`actual_${m.id}`] : (m.defaultActual || "");
+    }
+    setInterval(() => {
+        currentMatches.filter(m => m && getMatchStatus(m).isLive).forEach(m => {
+            document.querySelectorAll("input.actual-in").forEach(el => {
+                if (el === document.activeElement || !String(el.getAttribute("onchange")).includes(`'actual_${m.id}'`)) return;
+                const score = liveActualFor(m);
+                if (el.value !== score) el.value = score;
+            });
+        });
+    }, 2000);
     function renderUI() {
         syncAutoWinners();
         const resultsUnlocked = isResultUnlocked();
@@ -2949,7 +2963,7 @@ const MatchLineups = (() => {
             setHTML(mobileContainer, `<div class="empty-state">אין משחקים בקטגוריה זו</div>`);
         } else {
             setHTML(mobileContainer, filteredMatches.map(m => {
-            const savedActual = currentData[`actual_${m.id}`] !== undefined ? currentData[`actual_${m.id}`] : (m.defaultActual || "");
+            const savedActual = shownActual(m);
             const savedTime = currentData[`time_${m.id}`] !== undefined ? currentData[`time_${m.id}`] : (m.time || "22:00");
             const savedDate = currentData[`date_${m.id}`] !== undefined ? currentData[`date_${m.id}`] : m.date;
             const savedVenueType = getMatchVenue(m);
@@ -3026,7 +3040,7 @@ const MatchLineups = (() => {
         const tbody = document.getElementById("tableBody");
         const _rows = [];
         filteredMatches.forEach((m) => {
-            const savedActual = currentData[`actual_${m.id}`] !== undefined ? currentData[`actual_${m.id}`] : (m.defaultActual || "");
+            const savedActual = shownActual(m);
             const savedTime = currentData[`time_${m.id}`] !== undefined ? currentData[`time_${m.id}`] : (m.time || "22:00");
             const savedDate = currentData[`date_${m.id}`] !== undefined ? currentData[`date_${m.id}`] : m.date;
             const savedVenueType = getMatchVenue(m);
