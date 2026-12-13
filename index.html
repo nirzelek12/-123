@@ -2633,7 +2633,7 @@ const MatchLineups = (() => {
         if (diff <= 0) {
             const stNow = getMatchStatus(nextMatch), act = liveActualFor(nextMatch);
             if (timerEl) timerEl.innerHTML = stNow.isLive
-                ? `<div class="nmx-started">⚽ משחק חי${act ? ` · <b class="sc-nb">${act}</b>` : ""}</div>`
+                ? `<div class="nmx-started is-live"><i class="nmx-dot" aria-hidden="true"></i><span>משחק חי</span>${act ? `<b class="sc-nb">${act}</b>` : ""}</div>`
                 : `<div class="nmx-started">בהמתנה לשריקת הפתיחה</div>`;
             return;
         }
@@ -4788,5 +4788,12 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
   setTimeout(function () { renderLiveStats(); renderInsights(); }, 2500);
 })();
 </script>
+<style>
+.nmx-timer > .nmx-started { grid-column: 1 / -1; justify-self: center; display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 8px 22px !important; border-radius: 999px !important; border: 1px solid rgba(243,198,93,.35) !important; background: rgba(3,16,13,.6) !important; color: #e8f7f1 !important; font-size: 1rem !important; font-weight: 800; white-space: nowrap; }
+.nmx-started.is-live b { color: #f3c65d; font-size: 1.5rem; line-height: 1; padding-inline-start: 12px; border-inline-start: 1px solid rgba(243,198,93,.3); }
+.nmx-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.18); animation: nmxPulse 1.6s ease-in-out infinite; }
+@keyframes nmxPulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .nmx-dot { animation: none; } }
+</style>
 </body>
 </html>
