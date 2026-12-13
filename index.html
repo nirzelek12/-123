@@ -3874,7 +3874,7 @@ const MatchLineups = (() => {
     function ratingChoices() {
         const archived = MatchArchive.matches.filter(e => e.header?.status?.finished && e.header?.teams?.length === 2)
             .map(entry => ({ key: String(entry.id), entry, m: ratingMatch(entry), time: Date.parse(entry.header.status.utcTime) }));
-        const added = currentMatches.filter(m => m && getMatchStatus(m).isEnded && matchKickoff(m) && !archiveMatchFor(m))
+        const added = currentMatches.filter(m => m && (getMatchStatus(m).isEnded || getMatchStatus(m).isLive) && matchKickoff(m) && !archiveMatchFor(m))
             .map(m => {
                 /* משחקים שאינם בארכיון — השמות באנגלית כפי שמופיעים בנתוני המשחק */
                 const h = (window.ratingsHeaders || {})[m.id];
@@ -3929,8 +3929,8 @@ const MatchLineups = (() => {
                     <select id="ratingMatchSelect" onchange="changeRatedMatch(this.value)">${options}</select>
                 </div>
                 <div class="ratings-team-tabs" role="group" aria-label="בחירת קבוצה">${switches}</div>
-                ${teamCards ? `<div class="ratings-teams">${teamCards}</div>` : matchDetailsStates.get(m.id) === "error"
-                    ? '<p class="ratings-empty">לא הצלחנו לטעון את ציוני השחקנים. <button type="button" class="player-stats-retry" data-ratings-retry>נסו שוב</button></p>'
+                ${teamCards ? `<div class="ratings-teams">${teamCards}</div>` : ["error","ready"].includes(matchDetailsStates.get(m.id))
+                    ? '<p class="ratings-empty">אין כרגע ציונים מהשרת למשחק הזה. <button type="button" class="player-stats-retry" data-ratings-retry>נסו שוב</button></p>'
                     : '<p class="ratings-empty">טוען ציוני שחקנים…</p>'}
             </div>
         </details>`);
@@ -4293,6 +4293,19 @@ const MatchLineups = (() => {
   }
   window.matchLivePanel = m => chipsHTML(m,liveActualFor(m)) + eventsHTML(m.id);
   window.matchEventsPanel = m => eventsHTML(m.id, true);
+  function timelineItem(e) {
+    var parts = String(e.text || "").split(" · "), team = "", out = "", score = "";
+    if (parts.length > 1 && parts[parts.length - 1].indexOf("יצא") !== 0) team = parts.pop();
+    var main = parts.shift() || "";
+    if (parts.length) out = parts.join(" · ");
+    var found = main.match(/\s*\((\d+-\d+)\)/);
+    if (found) { score = found[1]; main = main.replace(found[0], ""); }
+    var kind = e.icon === "⚽" ? " tl-goal" : e.icon === "🟥" ? " tl-red" : "";
+    return "<li class='tl-item" + kind + "'><span class='tl-min'>" + esc(e.min) + "</span><span class='tl-icon'>" + e.icon + "</span>" +
+      "<span class='tl-body'><b dir='auto'>" + esc(main) + "</b>" + (out ? "<small dir='auto'>" + esc(out) + "</small>" : "") +
+      (team ? "<small class='tl-team' dir='auto'>" + esc(team) + "</small>" : "") + "</span>" +
+      (score ? "<span class='tl-score' dir='ltr'>" + score + "</span>" : "") + "</li>";
+  }
   function eventsHTML(id, ended) {
     var list = evCache[id];
     if (!list && timelineFailures.has(id)) return "<div class='xa-ev'><div>⚠️ ציר הזמן אינו זמין כרגע — מנסה שוב אוטומטית</div></div>";
@@ -4300,7 +4313,7 @@ const MatchLineups = (() => {
     var upd = !ended && evUpdated[id] ? "<div class='xa-upd'>🔄 מתעדכן אוטומטית · עודכן " + new Date(evUpdated[id]).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Jerusalem" }) + "</div>" : "";
     if (!list.length && ended) return "<div class='xa-ev'><div>לא נמצאו אירועים למשחק הזה</div></div>";
     if (!list.length) return "<div class='xa-ev'><div>עדיין אין אירועים (גולים, כרטיסים, חילופים) — מתעדכן אוטומטית</div>" + upd + "</div>";
-    return "<div class='xa-ev'>" + list.map(function (e) { return "<div><span class='xa-min'>" + esc(e.min) + "</span><span>" + e.icon + " " + esc(e.text) + "</span></div>"; }).join("") + upd + "</div>";
+    return "<div class='xa-ev'><ol class='tl'>" + list.map(timelineItem).join("") + "</ol>" + upd + "</div>";
   }
   const eventFetchTimes = new Map();
   var evUpdated = {};
@@ -4353,7 +4366,7 @@ const MatchLineups = (() => {
     }).catch(function () {
       /* שרת פרטי המשחק לא זמין — ציר זמן מ-ESPN */
       if (!window.tsdbTimeline) { matchDetailsStates.set(m.id, "error"); timelineFailures.add(m.id); return; }
-      return withTimeout(window.tsdbTimeline(m), 15000).then(function (list) { commitEvents(m.id, list); timelineFailures.delete(m.id); matchDetailsStates.set(m.id, "ready"); })
+      return withTimeout(window.tsdbTimeline(m), 15000).then(function (list) { commitEvents(m.id, list); timelineFailures.delete(m.id); matchDetailsStates.set(m.id, "error"); })
         .catch(function () { matchDetailsStates.set(m.id, "error"); timelineFailures.add(m.id); });
     }).finally(function () {
       delete evBusy[m.id];
@@ -4677,7 +4690,7 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
   function liveNow() {
     if (typeof currentMatches === "undefined") return null;
     var now = Date.now();
-    return currentMatches.filter(function (m) { var k = m && matchKickoff(m); return k && now >= k && now <= k + 3 * 36e5; })[0] || null;
+    return currentMatches.filter(function (m) { var k = m && matchKickoff(m); return k && now >= k && now <= k + 3 * 36e5 && !getMatchStatus(m).isEnded; })[0] || null;
   }
   function statsHTML(sum) {
     var teams = realFirst((sum.boxscore && sum.boxscore.teams) || [], function (t) { return String(t.team && t.team.id); });
@@ -4701,7 +4714,7 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     var m = liveNow();
     if (!m) { if (liveHTML) { slot.innerHTML = ""; liveHTML = ""; } return; }
     if (liveBusy || document.hidden) return; liveBusy = true;
-    try { var sum = await summary(m, 25000); var h = sum ? statsHTML(sum) : ""; if (h !== liveHTML) { slot.innerHTML = h; liveHTML = h; } } catch (e) {} finally { liveBusy = false; }
+    try { var sum = await summary(m, 25000); var done = sum && (((sum.header || {}).competitions || [{}])[0].status || {}).type; var h = sum && !(done && done.completed) ? statsHTML(sum) : ""; if (h !== liveHTML) { slot.innerHTML = h; liveHTML = h; } } catch (e) {} finally { liveBusy = false; }
   }
   /* --- ראש בראש וכושר --- */
   var insightFor = "", insightOpen = false;
@@ -4810,12 +4823,14 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     var m = id && currentMatches.find(function (x) { return x && x.id === id; });
     var slot = document.getElementById("bxInsights");
     if (!slot) { slot = document.createElement("section"); slot.id = "bxInsights"; slot.setAttribute("aria-label", "לקראת המשחק"); box.parentNode.insertBefore(slot, box.nextSibling); }
-    if (!m) { slot.innerHTML = ""; insightFor = ""; return; }
+    var ko = m && matchKickoff(m);
+    if (!m || (ko && Date.now() >= ko && !getMatchStatus(m).isEnded)) { slot.innerHTML = ""; insightFor = ""; return; }
     if (insightFor === m.id) return; insightFor = m.id;
     if (!slot.innerHTML) slot.innerHTML = "<div class='bx-card bx-pre'><div class='bx-title'>🎯 לקראת המשחק<small>טוען נתונים…</small></div></div>";
     try {
       var sum = await summary(m, 6 * 36e5);
       if (insightFor !== m.id) return;
+      if (ko && Date.now() >= ko) return;
       if (!sum) { slot.innerHTML = ""; setTimeout(function () { if (insightFor === m.id) insightFor = ""; }, 60000); return; }
       var tabs = [["h2h", "⚔️ ראש בראש", h2hHTML(sum)], ["form", "🔥 כושר", formHTML(sum)], ["table", "🏆 טבלה", tableHTML(sum)], ["stars", "⭐ כוכבים", starsHTML(sum)]].filter(function (t) { return t[2]; });
       if (!tabs.length) { slot.innerHTML = ""; return; }
@@ -4841,6 +4856,22 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
 .nmx-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 4px rgba(74,222,128,.18); animation: nmxPulse 1.6s ease-in-out infinite; }
 @keyframes nmxPulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .nmx-dot { animation: none; } }
+</style>
+<style>
+.xa-ev .tl { list-style: none; margin: 0; padding: 0; position: relative; text-align: start; }
+.xa-ev .tl::before { content: ""; position: absolute; top: 12px; bottom: 12px; inset-inline-start: 61px; width: 2px; background: rgba(243,198,93,.25); }
+.xa-ev .tl-item { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.xa-ev .tl-min { flex: 0 0 34px; font: 700 .8rem 'JetBrains Mono', monospace; color: #f4d47c; text-align: center; direction: ltr; }
+.xa-ev .tl-icon { flex: 0 0 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #0f2f27; border: 1px solid rgba(243,198,93,.3); position: relative; z-index: 1; }
+.xa-ev .tl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border-radius: 14px; background: rgba(3,16,13,.5); }
+.xa-ev .tl-body b { color: #eef8f4; font-size: .92rem; }
+.xa-ev .tl-body small { color: #a9c3ba; font-size: .76rem; }
+.xa-ev .tl-body b, .xa-ev .tl-body small { display: block; text-align: right; }
+.xa-ev .tl-body .tl-team { color: #7f9e93; }
+.xa-ev .tl-goal .tl-icon { background: #f3c65d; border-color: #f3c65d; box-shadow: 0 0 0 4px rgba(243,198,93,.18); }
+.xa-ev .tl-goal .tl-body { background: linear-gradient(90deg, rgba(243,198,93,.22), rgba(243,198,93,.08)); border: 1px solid rgba(243,198,93,.4); }
+.xa-ev .tl-red .tl-body { border: 1px solid rgba(248,113,113,.45); }
+.xa-ev .tl-score { font: 800 1.15rem 'JetBrains Mono', monospace; color: #f3c65d; }
 </style>
 </body>
 </html>
