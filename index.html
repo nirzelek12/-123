@@ -3422,7 +3422,12 @@ const MatchLineups = (() => {
             if (result) return result;
         }
         /* אין מזהה (למשל משחק שהוזן בעברית) — השרת מוצא את משחק ריאל לפי התאריך */
-        const byDate = await ziteMatchDetails(null, matchDateStr(m)).catch(() => null);
+        let byDate = null;
+        for (const day of [matchDateStr(m), shiftDay(matchDateStr(m), -1), shiftDay(matchDateStr(m), 1)]) {
+            if (!day) continue;
+            byDate = await ziteMatchDetails(null, day).catch(() => null);
+            if (byDate) break;
+        }
         return byDate && String(byDate.id) !== String(knownId) ? byDate : null;
     }
     async function fotmobPhotoMap(matchId) {
