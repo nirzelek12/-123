@@ -974,7 +974,8 @@
 .pitch { position: relative; isolation: isolate; padding: 16px 7px; border-color: #70c8a4; background: repeating-linear-gradient(180deg,#1b644f 0 42px,#205944 42px 84px); }
 .pitch::before { content: ""; position: absolute; inset: 6px; border: 1px solid #b0efcf73; border-radius: 9px; background: linear-gradient(transparent calc(50% - .5px),#b0efcf73 50%,transparent calc(50% + .5px)); z-index: -1; }
 .pitch::after { content: ""; position: absolute; width: 56px; height: 56px; inset: 50% auto auto 50%; transform: translate(-50%,-50%); border: 1px solid #b0efcf73; border-radius: 50%; z-index: -1; }
-.pitch-line { flex-wrap: wrap; }
+.pitch-line { direction: ltr; flex-wrap: nowrap; }
+.pitch-line .p-name { white-space: normal; overflow-wrap: anywhere; }
 .p-card { appearance: none; border: 0; border-radius: 9px; background: transparent; color: inherit; padding: 4px 1px; cursor: pointer; min-width: 37px; max-width: 112px; font: inherit; }
 .p-card:hover, .lineup-player:hover { background: #081e25a8; }
 .p-card:focus-visible, .lineup-player:focus-visible, .lineup-close:focus-visible, .lineup-open-btn:focus-visible { outline: 2px solid #f7e496; outline-offset: 2px; }
@@ -1173,7 +1174,7 @@ const MatchLineups = (() => {
                 const metrics = new Map(stats.flatMap(group => group.rows.map(row => [row.key, row.value])));
                 const value = Number(metrics.get("rating_title") ?? p.performance?.rating ?? p.rating?.num ?? p.rating);
                 const card = {
-                    id: p.id, name: p.name, number: p.shirtNumber,
+                    id: p.id, name: p.name, number: p.shirtNumber, layout: p.verticalLayout,
                     photo: /^\d+$/.test(p.id) ? `https://images.fotmob.com/image_resources/playerimages/${p.id}.png` : "",
                     rating: value > 0 && value <= 10 ? value.toFixed(1) : "",
                     stats, goals: metrics.get("goals"), assists: metrics.get("assists"), team: team.name,
@@ -3499,7 +3500,7 @@ const MatchLineups = (() => {
             if (/^AM/.test(a)) return 3;
             return 4; };
         const team = r => {
-            const pl = p => ({ name: p.athlete?.displayName || "", id: p.athlete?.id, number: p.jersey || "",
+            const pl = p => ({ name: p.athlete?.displayName || "", id: p.athlete?.id, number: p.jersey || "", pos: p.position?.abbreviation || "", place: Number(p.formationPlace) || 0,
                 photo: p.athlete?.id ? `https://a.espncdn.com/i/headshots/soccer/players/full/${p.athlete.id}.png` : "" });
             const xi = (r.roster || []).filter(p => p.starter);
             const lines = [0, 1, 2, 3, 4].map(k => ({ role: ["GK", "DEF", "MID", "AM", "FWD"][k],
@@ -3582,6 +3583,7 @@ const MatchLineups = (() => {
             try { data = await callFootballAPI({ date: matchDateStr(m), matchId: f && f.id ? f.id : null }); } catch (e) { data = null; }
             if (!data || !data.available) { let alt = await espnLineups(m).catch(() => null); if (!alt || !alt.available) alt = (await tsdbLineups(m).catch(() => null)) || alt; if (alt && (alt.available || !data)) data = alt; }
             if (!data) throw new Error("השרת לא זמין");
+            if (data.available && data.source !== "tsdb") await addPositions(data, m);
             if (data.available && data.confirmed !== false && !data.predicted && Math.abs(matchKickoff(m)-Date.now()) <= LINEUP_WINDOW_MS && !openedOfficial.has(m.id)) {
                 openedOfficial.add(m.id);
                 sessionStorage.setItem("bnOfficialOpened", JSON.stringify([...openedOfficial]));
@@ -3671,6 +3673,50 @@ const MatchLineups = (() => {
     }
     /* התשובה עשויה להגיע בשני מבנים: lines (השרת הנוכחי) או startXI (גרסה קודמת) —
        כך ההרכב מוצג תמיד, גם לפני פרסום מחדש של השרת. */
+    /* סידור ההרכב לפי המערך. השוער למעלה, ולכן צד ימין של הקבוצה מוצג בשמאל המסך */
+    function playerDepth(p, role) {
+        const a = String(p.pos || "").toUpperCase();
+        if (/^(G|GK)$/.test(a) || role === "GK") return 0;
+        if (/^(CD|CB|LB|RB|SW|LWB|RWB|D(?!M))/.test(a)) return 1;
+        if (/^DM/.test(a)) return 2;
+        if (/^AM/.test(a)) return 3;
+        if (/^(CM|LM|RM|M)/.test(a)) return 2.5;
+        if (a) return 4;
+        return { DEF: 1, MID: 2.5, AM: 3, FWD: 4 }[role] ?? 2.5;
+    }
+    function playerSide(p) {
+        const a = String(p.pos || "").toUpperCase();
+        const wide = /^(LB|RB|LWB|RWB|LM|RM|LW|RW)$/.test(a) || /^AM-[LR]$/.test(a);
+        const side = /^R|-R$/.test(a) ? -1 : /^L|-L$/.test(a) ? 1 : 0;
+        return side * (wide ? 2 : 1);
+    }
+    function arrangeByFormation(lines, formation) {
+        const all = lines.flatMap(l => l.players.map(p => ({ p, role: l.role })));
+        const sizes = [1, ...String(formation || "").split("-").map(Number).filter(n => n > 0)];
+        if (sizes.length < 3 || sizes.reduce((a, b) => a + b, 0) !== all.length) return lines;
+        const coords = all.every(x => Number.isFinite(x.p.layout?.x) && Number.isFinite(x.p.layout?.y));
+        all.sort((a, b) => coords ? a.p.layout.y - b.p.layout.y : playerDepth(a.p, a.role) - playerDepth(b.p, b.role));
+        let i = 0;
+        return sizes.map((n, row) => {
+            const slice = all.slice(i, i += n);
+            slice.sort((a, b) => coords ? a.p.layout.x - b.p.layout.x : playerSide(a.p) - playerSide(b.p));
+            return { role: row ? "LINE" : "GK", players: slice.map(x => x.p) };
+        });
+    }
+    /* כשהשרת הראשי לא שולח עמדות מדויקות — משלימים אותן מ-ESPN לפי שם המשפחה */
+    async function addPositions(data, m) {
+        const teams = [data.home, data.away].filter(Boolean);
+        const list = t => (t.lines || []).flatMap(l => l.players || []).concat(t.startXI || []);
+        if (teams.every(t => list(t).every(p => p.pos || p.layout))) return;
+        const alt = await espnLineups(m).catch(() => null);
+        if (!alt?.available) return;
+        const last = n => photoKey(n).replace(/\s+(jr\.?|junior)$/, "").split(/\s+/).pop();
+        const known = [alt.home, alt.away].filter(Boolean).flatMap(list);
+        teams.flatMap(list).forEach(p => {
+            const hits = known.filter(k => last(k.name) === last(p.name));
+            if (hits.length === 1) p.pos = hits[0].pos;
+        });
+    }
     function normalizeLineupTeam(t, m) {
         if (!t) return null;
         let lines = (t.lines || []).filter(l => l && (l.players || []).length);
@@ -3685,6 +3731,7 @@ const MatchLineups = (() => {
                 lines = [{ role: "XI", players }];
             }
         }
+        lines = arrangeByFormation(lines, t.formation);
         const updates = pitchUpdates.get(m.id);
         const isLive = getMatchStatus(m).isLive;
         const isSub = id => updates?.swaps.some(([on]) => on === id);
