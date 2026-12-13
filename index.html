@@ -2853,9 +2853,32 @@ const MatchLineups = (() => {
         currentData[`manualActual_${matchId}`] = false;
         db.ref(`league_data/predictions/manualActual_${matchId}`).set(false);
     }
+    /* תוצאה חיה ישירות מ-ESPN, ובמשחק חי נבחרת התוצאה המתקדמת ביותר מבין המקורות */
+    const espnLive = {};
+    async function refreshEspnScores() {
+        if (document.hidden) return;
+        for (const m of currentMatches.filter(x => x && getMatchStatus(x).isLive)) {
+            try {
+                const j = await Promise.race([espnSummary(m), new Promise(r => setTimeout(r, 12000, null))]);
+                const teams = j?.header?.competitions?.[0]?.competitors || [];
+                const real = teams.find(c => String(c.team?.id ?? c.id) === "86"), opp = teams.find(c => c !== real);
+                const a = parseInt(real?.score, 10), b = parseInt(opp?.score, 10);
+                if (Number.isFinite(a) && Number.isFinite(b)) espnLive[m.id] = `${a}-${b}`;
+            } catch (e) { /* ננסה שוב בסבב הבא */ }
+        }
+    }
+    setInterval(refreshEspnScores, 20000);
+    setTimeout(refreshEspnScores, 3000);
     function liveActualFor(m) {
         const s = normalizeScoreStr(currentData[`actual_${m.id}`]);
         if (s && currentData[`manualActual_${m.id}`]) return s;
+        if (getMatchStatus(m).isLive) {
+            const fx = findFotmobFixture(m);
+            const fxScore = fx && fx.realGoals != null && fx.oppGoals != null ? `${fx.realGoals}-${fx.oppGoals}` : "";
+            const goals = x => x.split("-").reduce((t, n) => t + Number(n), 0);
+            const found = [espnLive[m.id], detailScore(m), fxScore, s].filter(x => /^\d+-\d+$/.test(x || ""));
+            return found.length ? found.reduce((best, x) => goals(x) > goals(best) ? x : best) : "0-0";
+        }
         const foundScore = detailScore(m);
         if (foundScore) return foundScore;
         if (s) return s;
