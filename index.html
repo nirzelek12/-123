@@ -3730,7 +3730,7 @@ const MatchLineups = (() => {
     }
     /* התשובה עשויה להגיע בשני מבנים: lines (השרת הנוכחי) או startXI (גרסה קודמת) —
        כך ההרכב מוצג תמיד, גם לפני פרסום מחדש של השרת. */
-    /* סידור ההרכב לפי המערך. השוער למעלה, ולכן צד ימין של הקבוצה מוצג בשמאל המסך */
+    /* סידור ההרכב לפי המערך: ההתקפה למעלה, השוער בתחתית, וכל שחקן בצד שלו */
     function playerDepth(p, role) {
         const a = String(p.pos || "").toUpperCase();
         if (/^(G|GK)$/.test(a) || role === "GK") return 0;
@@ -3756,7 +3756,8 @@ const MatchLineups = (() => {
         let i = 0;
         return sizes.map((n, row) => {
             const slice = all.slice(i, i += n);
-            slice.sort((a, b) => coords ? a.p.layout.x - b.p.layout.x : playerSide(a.p) - playerSide(b.p));
+            /* המגרש מצויר משמאל לימין, ובנתוני הספק x גדול יותר הוא צד שמאל של הקבוצה */
+            slice.sort((a, b) => coords ? b.p.layout.x - a.p.layout.x : playerSide(b) - playerSide(a));
             return { role: row ? "LINE" : "GK", players: slice.map(x => x.p) };
         });
     }
@@ -3788,7 +3789,8 @@ const MatchLineups = (() => {
                 lines = [{ role: "XI", players }];
             }
         }
-        lines = arrangeByFormation(lines, t.formation);
+        /* ההתקפה למעלה והשוער בתחתית, כמו בתרשים הרכב רגיל */
+        lines = arrangeByFormation(lines, t.formation).slice().reverse();
         const updates = pitchUpdates.get(m.id);
         const isLive = getMatchStatus(m).isLive;
         const isSub = id => updates?.swaps.some(([on]) => on === id);
