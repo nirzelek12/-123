@@ -821,7 +821,6 @@
         }
 
         /* ---- leaderboard redesign ---- */
-        #playersBar { display: block !important; }
         #playersBar .scoreboard-title { margin-bottom: 18px; }
         .lb-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: end; width: 100%; }
         .lb-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
@@ -1213,12 +1212,12 @@ const MatchLineups = (() => {
     </script>
 <style>
 /* ===== main tabs ===== */
-.main-tabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;max-width:900px;margin:14px auto;padding:4px;border-radius:18px;background:#0a211c;border:1px solid rgba(212,163,46,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.main-tabs{z-index:30;display:flex;gap:4px;max-width:900px;margin:14px auto;padding:4px;border-radius:18px;background:#0a211c;border:1px solid rgba(212,163,46,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .main-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;border:0;border-radius:14px;background:none;color:#9db3aa;font:700 .8rem inherit;font-family:inherit;cursor:pointer}
 .main-tabs button span{font-size:1.1rem}
 .main-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#f0cd62,#d4a32e);color:#1a1a10}
 #tabPanels>*{display:none}
-#tabPanels[data-tab="rank"]>#playersBar{display:flex}
+#tabPanels[data-tab="rank"]>#playersBar{display:block}
 #tabPanels[data-tab="stats"]>#statsSection{display:block}
 #tabPanels[data-tab="players"]>#playerRatingsSection{display:block}
 #tabPanels[data-tab="admin"]>#adminPanel{display:block}
@@ -2097,11 +2096,12 @@ document.addEventListener("DOMContentLoaded",function(){
         if (seenScores[key] === newScore) return;
         var previous = seenScores[key];
         seenScores[key] = newScore; try { localStorage.setItem("bnSeenScores", JSON.stringify(seenScores)); } catch (e) {}
-        if (!known || !getMatchStatus(match).isLive || !newScore.split("-").some((n,i) => +n > +previous.split("-")[i])) return;
+        if (!known || !getMatchStatus(match).isLive || newScore === previous) return;
+        var wentUp = newScore.split("-").some((n, i) => +n > +(String(previous || "0-0").split("-")[i] || 0));
         BlancosNotify.show({
             kind: "goals",
             tag: "goal_" + key + "_" + newScore,
-            title: "⚽ גול! שינוי תוצאה בשידור חי",
+            title: wentUp ? "⚽ גול! התוצאה התעדכנה" : "🔄 עדכון תוצאה בשידור חי",
             body: realFirstLabel(match, newScore)
         });
     }
@@ -4198,10 +4198,10 @@ document.addEventListener("DOMContentLoaded",function(){
     loadFixtureBadges();
     /* רענון תאריכים ושעות מהפיד כל 20 דקות ובכל חזרה לאתר */
 
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) loadFixtureBadges(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { loadFixtureBadges(); fetchLiveScores(); } });
     (function refreshFixtures() {
         const near = currentMatches.some(m => Math.abs(matchKickoff(m) - Date.now()) < 4 * 3600000);
-        setTimeout(async () => { if (!document.hidden) await loadFixtureBadges(); refreshFixtures(); }, near ? 15000 : 180000);
+        setTimeout(async () => { await loadFixtureBadges(); refreshFixtures(); }, near ? 15000 : 180000);
     })();
     setTimeout(prefetchNextLineup, 2500);
     // expose test helper
