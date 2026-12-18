@@ -4928,5 +4928,256 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
 .xa-ev .tl-red .tl-body { border: 1px solid rgba(248,113,113,.45); }
 .xa-ev .tl-score { font: 800 1.15rem 'JetBrains Mono', monospace; color: #f3c65d; }
 </style>
+<!-- ===== תוסף הרכבים: תמונות מנתוני שחקן · כרטיסים · אנימציית חילופים · ציונים בלייב ===== -->
+<style>
+.p-card.bn-swap, .p-card.bn-was-off { position: relative; }
+.bn-cards { position: absolute; top: -7px; right: -7px; z-index: 4; display: flex; pointer-events: none; }
+.bn-card { display: inline-block; width: 10px; height: 14px; border-radius: 2px; border: 1px solid rgba(0,0,0,.45); box-shadow: 0 2px 4px rgba(0,0,0,.5); transform: rotate(12deg); }
+.bn-card + .bn-card { margin-left: -5px; transform: rotate(22deg); }
+.bn-y { background: #facc15; }
+.bn-r { background: #dc2626; }
+.bn-cards.bn-inline { position: static; margin-inline: 4px; }
+.lineup-legend .bn-card { width: 8px; height: 11px; vertical-align: -1px; margin-inline: 2px; }
+.bn-sub-pill { position: absolute; top: -7px; left: -9px; z-index: 4; padding: 0 4px; border-radius: 8px; font: 800 .55rem/1.5 var(--font-mono, monospace); color: #fff; direction: ltr; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.bn-sub-pill.bn-in { background: #16a34a; }
+.bn-sub-pill.bn-out { background: #c0343c; }
+.p-card.bn-was-off .p-photo-wrap { opacity: .7; }
+.bn-out-face { position: absolute; top: 4px; left: 50%; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; transform: translateX(-50%); animation: bnOut 3.6s ease-in-out var(--bn-d, 0ms) both; }
+.bn-out-ph { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 2px solid #c0343c; background: #0b2d27; display: grid; place-items: center; color: #f3c65d; font: 800 .75rem var(--font-display, sans-serif); }
+.bn-out-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.bn-out-nm { color: #fff; background: #5b1a1f; padding: 1px 4px; border-radius: 5px; font-size: .58rem; font-weight: 700; white-space: nowrap; }
+.bn-swap-flag { position: absolute; top: -14px; left: 50%; z-index: 6; padding: 1px 6px; border-radius: 99px; background: #f3c65d; color: #09291f; font: 800 .6rem/1.5 var(--font-mono, monospace); direction: ltr; white-space: nowrap; pointer-events: none; transform: translateX(-50%); animation: bnFlag 3.6s ease-in-out var(--bn-d, 0ms) both; }
+.p-card.bn-swap .p-photo-wrap { animation: bnIn 3.6s ease-out var(--bn-d, 0ms) both; }
+.p-card.bn-swap .p-name, .p-card.bn-swap .p-meta { animation: bnFade 3.6s ease-out var(--bn-d, 0ms) both; }
+@keyframes bnOut { 0%, 30% { opacity: 1; transform: translate(-50%, 0) scale(1); } 58%, 100% { opacity: 0; transform: translate(-50%, 38px) scale(.5); } }
+@keyframes bnIn { 0%, 38% { opacity: 0; transform: translateY(-24px) scale(.5); } 62% { opacity: 1; transform: translateY(0) scale(1.18); box-shadow: 0 0 0 6px rgba(74,222,128,.55); } 78%, 100% { opacity: 1; transform: none; box-shadow: 0 3px 10px rgba(0,0,0,.45); } }
+@keyframes bnFade { 0%, 48% { opacity: 0; } 70%, 100% { opacity: 1; } }
+@keyframes bnFlag { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 12%, 82% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(1); } }
+.bn-bench-face { position: relative; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; border: 1px solid #437b70; background: #0b2d27; display: grid; place-items: center; color: #f3c65d; font: 800 .6rem var(--font-display, sans-serif); }
+.bn-bench-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.bn-bench-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.bn-bench-tag { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: .66rem; font-weight: 800; color: #fff; }
+.bn-bench-tag.bn-out { background: #c0343c; }
+.bn-bench-tag.bn-in { background: #16a34a; }
+.bn-bench-note { color: #a9c3ba; font-size: .68rem; }
+.lineup-player.bn-exited .bn-bench-face { border-color: #c0343c; }
+.lineup-player.bn-fresh { animation: bnRow 1.8s ease-out var(--bn-d, 0ms) both; }
+@keyframes bnRow { 0% { opacity: 0; transform: translateY(-14px); background: rgba(192,52,60,.45); } 40% { opacity: 1; transform: none; background: rgba(192,52,60,.35); } 100% { background: transparent; } }
+.bn-live-stamp { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 16px 10px; color: #c4e5db; font-size: .74rem; font-weight: 700; }
+.bn-live-stamp b { color: #f3c65d; font-family: var(--font-mono, monospace); direction: ltr; }
+.bn-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.2); animation: bnPulse 1.6s ease-in-out infinite; }
+@keyframes bnPulse { 50% { opacity: .35; } }
+@media (max-width: 560px) { .bn-out-ph { width: 38px; height: 38px; } }
+@media (prefers-reduced-motion: reduce) {
+  .bn-out-face, .bn-swap-flag { display: none; }
+  .p-card.bn-swap .p-photo-wrap, .p-card.bn-swap .p-name, .p-card.bn-swap .p-meta, .lineup-player.bn-fresh, .bn-dot { animation: none; }
+}
+</style>
+<script>
+(function () {
+  "use strict";
+  if (typeof playerChipHTML !== "function" || typeof lineupTeamHTML !== "function" || typeof pitchesHTML !== "function" ||
+      typeof pitchUpdates === "undefined" || typeof MatchLineups === "undefined") return;
+
+  var ANIM_MS = 3600;
+  var FM_RE = /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/;
+  function load(store, k) { try { return JSON.parse(store.getItem(k) || "{}") || {}; } catch (e) { return {}; } }
+  function save(store, k, v) { try { store.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var fmPool = load(localStorage, "bnFmPhotos_v1");
+  var fmBad = load(sessionStorage, "bnFmBad_v1");
+  var swapSeen = load(sessionStorage, "bnSwapSeen_v1");
+  var fmMemo = {}, fmDirty = false;
+
+  function fmUrl(id) { return /^\d+$/.test(String(id == null ? "" : id)) ? "https://images.fotmob.com/image_resources/playerimages/" + id + ".png" : ""; }
+  function fmAdd(name, url) {
+    if (!name || !FM_RE.test(url || "")) return;
+    var k = photoKey(name);
+    if (k && fmPool[k] !== url) { fmPool[k] = url; fmDirty = true; fmMemo = {}; }
+  }
+  function fmFlush() { if (fmDirty) { fmDirty = false; save(localStorage, "bnFmPhotos_v1", fmPool); } }
+  function okFm(u) { return !!u && FM_RE.test(u) && !fmBad[u]; }
+  function fmFor(name) {
+    if (!name) return "";
+    if (fmMemo[name] === undefined) fmMemo[name] = photoLookup(name, fmPool) || "";
+    return okFm(fmMemo[name]) ? fmMemo[name] : "";
+  }
+  function pickPhoto(p) {
+    if (!p) return "";
+    var url = okFm(p.photo) ? p.photo : fmFor(p.name);
+    if (url) {
+      var k = photoKey(p.name);
+      if (k && playerPhotos[k] !== url) playerPhotos[k] = url;
+      return url;
+    }
+    var raw = p.photo && !fmBad[p.photo] ? p.photo : "";
+    return raw || photoLookup(p.name);
+  }
+  window.bnPhotoErr = function (img) {
+    var src = img.getAttribute("src") || "";
+    if (FM_RE.test(src)) {
+      fmBad[src] = 1; save(sessionStorage, "bnFmBad_v1", fmBad); fmMemo = {};
+      var k = photoKey(img.dataset.nm || "");
+      if (playerPhotos[k] === src) delete playerPhotos[k];
+    }
+    photoFail(img);
+  };
+  try {
+    (MatchArchive.matches || []).forEach(function (e) {
+      var lu = e && e.content && e.content.lineup; if (!lu) return;
+      [lu.homeTeam, lu.awayTeam].forEach(function (t) {
+        if (!t) return;
+        (t.starters || []).concat(t.subs || []).forEach(function (p) { if (p && p.name) fmAdd(p.name, fmUrl(p.id)); });
+      });
+    });
+    fmFlush();
+  } catch (e) {}
+
+  function minStr(e) {
+    var t = e.timeStr != null ? e.timeStr : e.time;
+    if (t == null || t === "") return "";
+    return t + (e.overloadTime ? "+" + e.overloadTime : "") + "′";
+  }
+  function digest(u) {
+    if (!u || !u.players) return;
+    var cards = {}, subOn = {}, subOff = {};
+    (u.events || []).slice().sort(function (a, b) { return (a.time || 0) - (b.time || 0) || (a.overloadTime || 0) - (b.overloadTime || 0); }).forEach(function (e) {
+      var type = String(e.type || "");
+      if (/card/i.test(type)) {
+        var id = String(e.playerId != null ? e.playerId : (e.player && e.player.id) || "");
+        if (!id || id === "null") return;
+        var c = String(e.card || e.cardType || "").toLowerCase().replace(/[^a-z]/g, "");
+        var rec = cards[id] || (cards[id] = { y: 0, r: false, min: "" });
+        if (c === "yellowred" || c === "secondyellow") { rec.y = Math.max(rec.y, 1); rec.r = true; }
+        else if (c.indexOf("red") >= 0) rec.r = true;
+        else rec.y++;
+        rec.min = minStr(e);
+      } else if (/sub/i.test(type) && e.swap && e.swap[0] && e.swap[1]) {
+        var on = String(e.swap[0].id), off = String(e.swap[1].id), m = minStr(e);
+        subOn[on] = { min: m, off: off, offName: e.swap[1].name || "" };
+        subOff[off] = { min: m, on: on, onName: e.swap[0].name || "" };
+      }
+    });
+    u.players.forEach(function (p, id) {
+      fmAdd(p.name, p.photo);
+      var rec = cards[String(id)];
+      if (!rec) {
+        var y = 0, r = 0;
+        (p.stats || []).forEach(function (g) { (g.rows || []).forEach(function (row) {
+          if (row.key === "yellow_cards") y = Number(row.value) || 0;
+          if (row.key === "red_cards") r = Number(row.value) || 0;
+        }); });
+        if (y || r) rec = { y: y, r: r > 0, min: "" };
+      }
+      p.__cards = rec || null;
+    });
+    u.__subOn = subOn; u.__subOff = subOff; u.__at = Date.now();
+    fmFlush();
+  }
+  var origSet = pitchUpdates.set;
+  pitchUpdates.set = function (k, v) { try { digest(v); } catch (e) {} return origSet.call(this, k, v); };
+  pitchUpdates.forEach(function (v) { try { digest(v); } catch (e) {} });
+
+  function cardsOf(p, u) {
+    if (p.__cards !== undefined) return p.__cards;
+    if (!u || !u.players) return null;
+    if (p.id != null && u.players.has(String(p.id))) return u.players.get(String(p.id)).__cards || null;
+    var k = photoKey(p.name), hit = null;
+    u.players.forEach(function (x) { if (!hit && photoKey(x.name) === k) hit = x.__cards || null; });
+    return hit;
+  }
+  function cardsHTML(rec, extra) {
+    if (!rec || (!rec.y && !rec.r)) return "";
+    var parts = [];
+    for (var i = 0; i < Math.min(rec.y, rec.r ? 1 : 2); i++) parts.push("<i class='bn-card bn-y'></i>");
+    if (rec.r) parts.push("<i class='bn-card bn-r'></i>");
+    var label = rec.r ? (rec.y ? "צהוב שני – אדום" : "כרטיס אדום") : rec.y > 1 ? rec.y + " כרטיסים צהובים" : "כרטיס צהוב";
+    if (rec.min) label += " (" + rec.min + ")";
+    return "<span class='bn-cards " + (extra || "") + "' role='img' aria-label='" + lineupEsc(label) + "' title='" + lineupEsc(label) + "'>" + parts.join("") + "</span>";
+  }
+  function animDelay(key) {
+    var now = Date.now(), t = swapSeen[key];
+    if (!t) { swapSeen[key] = now; save(sessionStorage, "bnSwapSeen_v1", swapSeen); return 0; }
+    var el = now - t;
+    return el < ANIM_MS ? el : -1;
+  }
+  function faceHTML(p, cls) {
+    var src = lineupImage(pickPhoto(p));
+    return "<span class='" + cls + "' aria-hidden='true'>" + lineupEsc(photoInitials(p && p.name)) +
+      (src ? "<img src='" + src + "' alt='' loading='lazy' onerror='this.remove()'>" : "") + "</span>";
+  }
+
+  playerChipHTML = function (p, matchId, team, index) {
+    var u = pitchUpdates.get(matchId);
+    var id = String(p.id == null ? "" : p.id);
+    var key = lineupEsc(photoKey(p.name)), nm = lineupEsc(p.name);
+    var src = lineupImage(pickPhoto(p));
+    var inInfo = p.incoming && u && u.__subOn ? u.__subOn[id] : null;
+    var offInfo = !p.incoming && u && u.__subOff ? u.__subOff[id] : null;
+    var d = inInfo ? animDelay(matchId + ":" + id) : -1;
+    var outP = d >= 0 ? (u.players.get(inInfo.off) || { name: inInfo.offName }) : null;
+    var pill = p.incoming ? "<span class='bn-sub-pill bn-in' title='נכנס כמחליף'>▲" + (inInfo && inInfo.min ? " " + lineupEsc(inInfo.min) : "") + "</span>"
+      : offInfo ? "<span class='bn-sub-pill bn-out' title='הוחלף'>▼ " + lineupEsc(offInfo.min) + "</span>" : "";
+    var label = nm + (inInfo ? " – נכנס במקום " + lineupEsc(inInfo.offName) + " " + lineupEsc(inInfo.min) : offInfo ? " – הוחלף " + lineupEsc(offInfo.min) : "");
+    return "<button type='button' class='p-card" + (d >= 0 ? " bn-swap" : "") + (offInfo ? " bn-was-off" : "") + "'" + (d >= 0 ? " style='--bn-d:-" + d + "ms'" : "") +
+      " data-player-index='" + index + "' data-player-match='" + lineupEsc(matchId) + "' data-player-team='" + team + "' title='" + label + "'>" +
+      "<span class='p-photo-wrap " + (src ? "" : "p-nophoto") + "' data-wr='" + key + "' data-ini='" + lineupEsc(photoInitials(p.name)) + "'>" +
+        (src ? "<img class='p-photo' data-ph='" + key + "' data-nm='" + nm + "' data-team='" + lineupEsc(p.__team) + "' src='" + src + "' alt='' loading='lazy' onerror='bnPhotoErr(this)'>" : "") +
+        (p.number ? "<span class='p-badge'>" + lineupEsc(p.number) + "</span>" : "") +
+        pill + cardsHTML(cardsOf(p, u)) +
+      "</span>" +
+      (outP ? "<span class='bn-out-face' aria-hidden='true'>" + faceHTML(outP, "bn-out-ph") + "<span class='bn-out-nm'>" + lineupEsc(shortName(outP.name)) + "</span></span>" +
+        "<span class='bn-swap-flag' aria-hidden='true'>חילוף " + lineupEsc(inInfo.min) + "</span>" : "") +
+      "<span class='p-name'>" + lineupEsc(shortName(p.name)) + "</span>" +
+      playerMetaHTML(p) +
+    "</button>";
+  };
+
+  lineupTeamHTML = function (t, matchId, teamIndex, selected) {
+    var index = 0, match = lineupEsc(matchId), u = pitchUpdates.get(matchId);
+    var lines = t.lines.map(function (l) {
+      return "<div class='pitch-line'>" + l.players.map(function (p) { return playerChipHTML(p, matchId, teamIndex, index++); }).join("") + "</div>";
+    }).join("");
+    var subs = t.subs.map(function (p) {
+      var id = String(p.id == null ? "" : p.id);
+      var offI = p.exited && u && u.__subOff ? u.__subOff[id] : null;
+      var onI = !p.exited && p.entered && u && u.__subOn ? u.__subOn[id] : null;
+      var fresh = p.exited ? animDelay("out:" + matchId + ":" + id) : -1;
+      var tag = p.exited ? "<span class='bn-bench-tag bn-out' dir='rtl'>▼ ירד לספסל" + (offI ? " <bdi>" + lineupEsc(offI.min) + "</bdi>" : "") + "</span>" +
+          (offI && offI.onName ? "<small class='bn-bench-note' dir='rtl'>במקומו: <bdi>" + lineupEsc(offI.onName) + "</bdi></small>" : "")
+        : p.entered ? "<span class='bn-bench-tag bn-in' dir='rtl'>▲ נכנס" + (onI ? " <bdi>" + lineupEsc(onI.min) + "</bdi>" : "") + "</span>" +
+          (onI && onI.offName ? "<small class='bn-bench-note' dir='rtl'>במקום: <bdi>" + lineupEsc(onI.offName) + "</bdi></small>" : "") : "";
+      return "<button type='button' class='lineup-player" + (p.exited ? " bn-exited" : "") + (fresh >= 0 ? " bn-fresh" : "") + "'" + (fresh >= 0 ? " style='--bn-d:-" + fresh + "ms'" : "") +
+        " data-player-index='" + (index++) + "' data-player-match='" + match + "' data-player-team='" + teamIndex + "'>" +
+        "<span class='lineup-num'>" + lineupEsc(p.number || "–") + "</span>" + faceHTML(p, "bn-bench-face") +
+        "<span class='bn-bench-main'><span>" + lineupEsc(p.name) + "</span>" + tag + "</span>" +
+        cardsHTML(cardsOf(p, u), "bn-inline") + playerMetaHTML(p) + "</button>";
+    }).join("");
+    var logo = lineupImage(t.logo);
+    return "<section class='lineup-team-card " + (selected ? "is-selected" : "") + "'>" +
+      "<div class='lineup-team-head'>" + (logo ? "<img class='lineup-team-logo' src='" + logo + "' alt='' onerror='this.hidden=true'>" : "") +
+        "<span class='lineup-team-name'>" + lineupEsc(t.name) + "</span>" + (t.formation ? "<span class='lineup-formation'>" + lineupEsc(t.formation) + "</span>" : "") + "</div>" +
+      "<div class='pitch'>" + lines + "</div>" +
+      "<details class='subs-acc'><summary class='lineup-label sub-toggle'>" + (t.subs.some(function (p) { return p.exited; }) ? "ספסל ושחקנים שהוחלפו" : "מחליפים") + " (" + t.subs.length + ")</summary>" +
+      (subs || "<div class='lineup-player'>—</div>") + "</details></section>";
+  };
+
+  var origPitches = pitchesHTML;
+  pitchesHTML = function (m, teams, context) {
+    var html = origPitches.apply(this, arguments);
+    html = html.replace(/(<p class="lineup-legend">)[\s\S]*?(<\/p>)/, "$1לחצו על שחקן לנתוני המשחק · ⚽ שער · 👟 בישול · <i class='bn-card bn-y'></i> צהוב · <i class='bn-card bn-r'></i> אדום · ▲▼ חילוף$2");
+    var st = getMatchStatus(m);
+    if (st.isLive) {
+      var u = pitchUpdates.get(m.id);
+      var stamp = u && u.__at
+        ? "<p class='bn-live-stamp' aria-live='polite'><span class='bn-dot'></span>ציונים בלייב · עודכן <b>" + new Date(u.__at).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Jerusalem" }) + "</b></p>"
+        : "<p class='bn-live-stamp'>⏳ מחכה לציונים מהשרת…</p>";
+      html = html.replace('<div class="lineup-teams">', stamp + '<div class="lineup-teams">');
+    }
+    return html;
+  };
+})();
+</script>
+<!-- ===== סוף תוסף הרכבים ===== -->
+
 </body>
 </html>
