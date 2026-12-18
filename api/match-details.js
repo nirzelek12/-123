@@ -70,6 +70,11 @@ async function fixtureOn(dateIso) {
     const label = /StartDate[^>]*>([^<]+)</.exec(match[3]);
     if (!label) continue;
     const value = label[1].trim().toLowerCase();
+    if (value === "yesterday") {
+      const back = new Date(now.getTime() - 86400000);
+      if (dateIso === back.toISOString().slice(0, 10) || dateIso === back.toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" })) return { id: match[2], slug: match[1] };
+      continue;
+    }
     if (value === "today") {
       if (dateIso === todayUtc || dateIso === todayLocal) return { id: match[2], slug: match[1] };
       continue;
