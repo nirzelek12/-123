@@ -1212,31 +1212,32 @@ const MatchLineups = (() => {
 })();
     </script>
 <style>
-/* Focused league workspace: existing content and calculations are preserved. */
-.league-hub{margin:24px 0;border:1px solid var(--border-color);border-radius:22px;background:var(--bg-card);overflow:hidden}
-.hub-heading{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 18px;gap:12px}
-.hub-heading h2{margin:4px 0 0;color:var(--text-main);font-family:var(--font-display);font-size:1.4rem}
-.hub-eyebrow{color:var(--text-muted);font-size:.65rem;letter-spacing:2px;font-weight:700}
-.hub-season{font-size:.75rem;color:var(--text-muted);border:1px solid var(--border-color);border-radius:99px;padding:6px 10px;white-space:nowrap}
-.hub-tabs{display:flex;overflow-x:auto;gap:6px;padding:0 20px 16px;border-bottom:1px solid var(--border-color);scrollbar-width:thin}
-.hub-tabs button{flex:1 0 auto;min-height:44px;padding:10px 14px;border:1px solid transparent;border-radius:11px;background:var(--input-bg);color:var(--text-muted);font-family:inherit;font-size:.85rem;font-weight:800;cursor:pointer}
-.hub-tabs button[aria-selected=true]{background:var(--gold-bright);color:var(--bg-card);border-color:var(--gold-accent)}
-.hub-tabs button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
-.league-hub [role=tabpanel][hidden]{display:none!important}
-.league-hub [role=tabpanel]{padding:20px}
-.league-hub .scoreboard,.league-hub .stats-card,.league-hub .ratings-panel,.league-hub .admin-panel{margin:0!important;border:0!important;background:none!important;box-shadow:none!important;padding:0!important;max-width:none;width:100%;border-radius:0}
-.league-hub .scoreboard-title{font-size:1.05rem;letter-spacing:0;text-align:right;margin:0 0 18px}
-.league-hub .stats-toggle{text-align:right;margin:0 0 16px;padding:0;font-size:1.05rem}
-.league-hub .ratings-heading{padding:0;margin:0 0 18px;font-size:1.05rem;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.league-hub .ratings-heading:after{display:none}
-.league-hub .ratings-heading small{color:var(--text-muted);font-size:.7rem;font-weight:400}
-.league-hub .ratings-content{padding:0;border:0}
-.league-hub .lb-row{min-height:44px}
-.league-hub .lb-pod-1 .lb-step{box-shadow:none}
-.league-hub #bxInsights{max-width:none;margin:0!important}
-.hub-empty{color:var(--text-muted);text-align:center;padding:20px}
-@media(max-width:640px){.league-hub{margin:18px 0;border-radius:18px}.hub-heading{padding:18px 16px 16px}.hub-tabs{padding:0 12px 12px;gap:5px}.hub-tabs button{font-size:.78rem;padding:9px 12px;flex:0 0 auto}.league-hub [role=tabpanel]{padding:16px 12px}.league-hub .ratings-heading{align-items:flex-start}.league-hub .lb-wrap{gap:18px}.league-hub .lb-pod-1 .lb-step{height:78px}.league-hub .lb-pod-2 .lb-step{height:64px}.league-hub .lb-pod-3 .lb-step{height:52px}}
+/* ===== main tabs ===== */
+.main-tabs{position:sticky;top:0;z-index:30;display:flex;gap:4px;max-width:900px;margin:14px auto;padding:4px;border-radius:18px;background:#0a211c;border:1px solid rgba(212,163,46,.35);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.main-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px;border:0;border-radius:14px;background:none;color:#9db3aa;font:700 .8rem inherit;font-family:inherit;cursor:pointer}
+.main-tabs button span{font-size:1.1rem}
+.main-tabs button[aria-selected="true"]{background:linear-gradient(135deg,#f0cd62,#d4a32e);color:#1a1a10}
+#tabPanels>*{display:none}
+#tabPanels[data-tab="rank"]>#playersBar{display:flex}
+#tabPanels[data-tab="stats"]>#statsSection{display:block}
+#tabPanels[data-tab="players"]>#playerRatingsSection{display:block}
+#tabPanels[data-tab="admin"]>#adminPanel{display:block}
+/* the old accordion headers are replaced by the tabs */
+.stats-toggle,.ratings-heading,.admin-summary{display:none!important}
+.admin-panel{margin-top:0!important}
 </style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var tabs=document.getElementById("mainTabs"),panels=document.getElementById("tabPanels");
+  if(!tabs||!panels)return;
+  tabs.addEventListener("click",function(e){
+    var b=e.target.closest("button[data-tab]");if(!b)return;
+    panels.dataset.tab=b.dataset.tab;
+    tabs.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+    if(tabs.getBoundingClientRect().top<=1)tabs.scrollIntoView({block:"start"});
+  });
+});
+</script>
 </head>
 <body>
 <div class="main-container">
@@ -1260,23 +1261,19 @@ const MatchLineups = (() => {
             </div>
             <div class="live-match-widget" id="liveMatchWidget"></div>
         </div>
-
     </header>
-    <section id="leagueHub" class="league-hub" data-active="ranking" aria-label="מרכז הליגה">
-      <div class="hub-heading"><div><span class="hub-eyebrow">GUESS BLANCOS</span><h2>מרכז הליגה</h2></div><span class="hub-season">עונת 26/27</span></div>
-      <div class="hub-tabs" role="tablist" aria-label="מידע הליגה">
-        <button type="button" role="tab" id="hub-tab-ranking" aria-controls="hub-panel-ranking" aria-selected="true" tabindex="0" data-hub-tab="ranking" onclick="selectLeagueTab('ranking')">דירוג</button>
-        <button type="button" role="tab" id="hub-tab-stats" aria-controls="hub-panel-stats" aria-selected="false" tabindex="-1" data-hub-tab="stats" onclick="selectLeagueTab('stats')">סטטיסטיקות</button>
-        <button type="button" role="tab" id="hub-tab-ratings" aria-controls="hub-panel-ratings" aria-selected="false" tabindex="-1" data-hub-tab="ratings" onclick="selectLeagueTab('ratings')">ציוני שחקנים</button>
-        <button type="button" role="tab" id="hub-tab-preview" aria-controls="hub-panel-preview" aria-selected="false" tabindex="-1" data-hub-tab="preview" onclick="selectLeagueTab('preview')">לקראת המשחק</button>
-        <button type="button" role="tab" id="hub-tab-admin" aria-controls="hub-panel-admin" aria-selected="false" tabindex="-1" data-hub-tab="admin" onclick="selectLeagueTab('admin')">ניהול</button>
-      </div>
-      <div role="tabpanel" id="hub-panel-ranking" aria-labelledby="hub-tab-ranking" ><div class="scoreboard" id="playersBar"></div></div>
-      <div role="tabpanel" id="hub-panel-stats" aria-labelledby="hub-tab-stats" hidden><div id="statsSection"></div></div>
-      <div role="tabpanel" id="hub-panel-ratings" aria-labelledby="hub-tab-ratings" hidden><section id="playerRatingsSection" aria-label="ציוני שחקנים"></section></div>
-      <div role="tabpanel" id="hub-panel-preview" aria-labelledby="hub-tab-preview" hidden><div id="hubPreview"><p class="hub-empty">טוען מידע לקראת המשחק…</p></div></div>
-      <div role="tabpanel" id="hub-panel-admin" aria-labelledby="hub-tab-admin" hidden>        <div class="admin-panel" id="adminPanel">
-            <div class="admin-summary"><span class="admin-ico">⚙️</span><span><b>ניהול הליגה</b><small>הוספת פנאליסט או משחק חדש</small></span></div>
+    <nav class="main-tabs" id="mainTabs" role="tablist" aria-label="ניווט ראשי">
+        <button type="button" role="tab" data-tab="rank" aria-selected="true"><span>🏆</span>דירוג</button>
+        <button type="button" role="tab" data-tab="stats" aria-selected="false"><span>📊</span>סטטיסטיקה</button>
+        <button type="button" role="tab" data-tab="players" aria-selected="false"><span>⭐</span>ציונים</button>
+        <button type="button" role="tab" data-tab="admin" aria-selected="false"><span>⚙️</span>ניהול</button>
+    </nav>
+    <div id="tabPanels" data-tab="rank">
+    <div class="scoreboard" id="playersBar"></div>
+    <div id="statsSection"></div>
+    <section id="playerRatingsSection" aria-label="ציוני שחקנים"></section>
+        <details class="admin-panel" id="adminPanel" open>
+            <summary class="admin-summary"><span class="admin-ico">⚙️</span><span><b>ניהול הליגה</b><small>הוספת פנאליסט או משחק חדש</small></span><span class="admin-chev">▾</span></summary>
         <div class="controls-section">
             <div class="control-card">
                 <span class="section-label"><span class="sl-ico">👤</span> פנאליסט חדש</span>
@@ -1326,8 +1323,8 @@ const MatchLineups = (() => {
                 </div>
             </div>
         </div>
-        </div></div>
-    </section>
+        </details>
+    </div>
     <div class="filter-bar" id="filterBar">
         <button class="filter-btn active" data-filter="all" onclick="setMatchFilter('all')">הכל</button>
         <button class="filter-btn" data-filter="upcoming" onclick="setMatchFilter('upcoming')">קרובים</button>
@@ -1452,7 +1449,13 @@ const MatchLineups = (() => {
         "huesca": ["ואסקה", "הואסקה"],
         "eibar": ["אייבר", "איבר"],
         "numancia": ["נומנסיה"],
-        "tenerife": ["טנריפה", "טנריפה"],
+        "tenerife": ["טנריפה", "טנריפה", "טנריף"],
+        // === Copa del Rey 2026/27 round of 16 — added for crests ===
+        "sporting gijon": ["ספורטינג חיחון", "ספורטינג גיחון", "חיחון", "גיחון"],
+        "castellon": ["קסטיון", "קסטלון", "קאסטיון", "קסטייון"],
+        "europa": ["אורופה", "אאורופה", "סי אי אורופה"],
+        "antequera": ["אנטקרה", "אנטקירה", "אנטקארה"],
+        "rayo majadahonda": ["ראיו מחדהונדה", "ראיו מג'דהונדה", "מחדהונדה", "מג'דהונדה", "מחאדהונדה"],
         "deportivo": ["דפורטיבו", "דפורטיבו לה קורוניה"],
         // === Premier League ===
         "liverpool": ["ליברפול"],
@@ -1830,11 +1833,14 @@ const MatchLineups = (() => {
         "osasuna": 8371, "deportivo": 9783, "deportivo la coruna": 9783, "getafe": 8305,
         "lask": 9977, "levante": 8581, "shakhtar donetsk": 9728, "villarreal": 10205,
         "real betis": 8603, "mallorca": 8661, "girona": 7732, "las palmas": 6577, "leganes": 7854,
-        "valladolid": 10281, "real oviedo": 8670, "cadiz": 8385, "granada": 7878, "almeria": 9865
+        "valladolid": 10281, "real oviedo": 8670, "cadiz": 8385, "granada": 7878, "almeria": 9865,
+        "sporting gijon": 9869, "castellon": 10279, "tenerife": 9867
     };
+    /* קבוצות שאין להן מספר קבוע — חיפוש בשם הרשמי (ובספרד בלבד) כדי לא לקבל קבוצה אחרת בשם דומה */
+    const CREST_QUERY = { "europa": "CE Europa", "antequera": "Antequera CF", "rayo majadahonda": "Rayo Majadahonda" };
     /* קבוצות שאין להן סמל קבוע (למשל יריבות מליגות נמוכות בגביע המלך) — חיפוש חד-פעמי ושמירה במטמון,
        ואם לא נמצא — מגן זהב עם ראשי תיבות במקום ריק */
-    const CREST_CACHE_KEY = "teamCrestCache_v1";
+    const CREST_CACHE_KEY = "teamCrestCache_v2";
     const crestCache = (() => { try { return JSON.parse(localStorage.getItem(CREST_CACHE_KEY) || "{}") || {}; } catch (e) { return {}; } })();
     const crestBusy = {};
     function shieldCrest(name) {
@@ -1846,11 +1852,11 @@ const MatchLineups = (() => {
     function lookupCrest(key, name) {
         if (crestBusy[key] || crestCache[key] !== undefined) return;
         crestBusy[key] = true;
-        const q = /[a-z]/.test(key) ? key : String(name || "");
+        const q = CREST_QUERY[key] || (/[a-z]/.test(key) ? key : String(name || ""));
         fetch(`https://www.thesportsdb.com/api/v1/json/${TSDB_KEY}/searchteams.php?t=${encodeURIComponent(q)}`)
             .then(r => r.ok ? r.json() : null)
             .then(j => {
-                const t = ((j && j.teams) || []).find(x => x && (!x.strSport || x.strSport === "Soccer"));
+                const t = ((j && j.teams) || []).find(x => x && (!x.strSport || x.strSport === "Soccer") && (!CREST_QUERY[key] || x.strCountry === "Spain"));
                 crestCache[key] = (t && (t.strBadge || t.strTeamBadge)) || "";
                 try { localStorage.setItem(CREST_CACHE_KEY, JSON.stringify(crestCache)); } catch (e) {}
                 if (crestCache[key]) { try { renderUI(); updateHeaderCountdownWidget(); } catch (e) {} }
@@ -2835,7 +2841,7 @@ const MatchLineups = (() => {
         const leader = rows[0] && rows[0].total > 0 ? rows[0].p : "";
         const formDots = f => f.map(v => `<i class="st-dot ${v === 3 ? 'st-3' : v === 1 ? 'st-1' : 'st-0'}" title="${v} נק׳"></i>`).join("");
         return `<div class="stats-card">
-            <h2 class="stats-toggle">טבלת עונה וסטטיסטיקות</h2>
+            <button class="stats-toggle" onclick="toggleStats()">📊 טבלת עונה וסטטיסטיקות ${statsOpen ? "▲" : "▼"}</button>
             ${statsOpen ? `<div class="stats-scroll"><table class="stats-table"><thead><tr><th>#</th><th>מנחש</th><th>נק׳</th><th>🎯 מדויק</th><th>↗ כיוון</th><th>% הצלחה</th><th>כושר</th></tr></thead><tbody>
             ${rows.map((r, i) => `<tr><td class="st-rank">${i + 1}</td><td class="st-name">${r.p}${r.p === leader ? " 👑" : ""}<div class="st-badges">${r.badges.map(b => `<span title="${b[1]}">${b[0]}</span>`).join("")}</div></td><td class="st-pts">${r.total}</td><td>${r.exact}</td><td>${r.dir}</td><td><div class="st-bar"><span style="width:${r.acc}%"></span></div>${r.acc}%<div class="st-sub">${r.exact + r.dir}/${r.games} · ניחש ${r.played}</div></td><td class="st-form">${formDots(r.form)}</td></tr>`).join("")}
             </tbody></table></div>
@@ -3371,7 +3377,7 @@ const MatchLineups = (() => {
     const photoFillBusy = new Set();
     /* תמונות השחקנים מגיעות ישירות ממקור ההרכבים (בקשה אחת לכל משחק),
        כדי שגם הרכב שמגיע מהשרת בלי שדה תמונה יקבל פנים בעיגול. */
-    const MATCH_DETAILS_URL = "https://hebrew-match-ratings-live.lovable.app/api/public/match-details";
+    const MATCH_DETAILS_URL = "/api/match-details";
     const FOTMOB_MATCH_URL = MATCH_DETAILS_URL + "?matchId=";
     const shiftDay = (day, diff) => {
         const t = Date.parse(`${day}T00:00:00Z`);
@@ -3395,8 +3401,7 @@ const MatchLineups = (() => {
                 const res = await fetch(MATCH_DETAILS_URL + "?date=" + d.replace(/-/g, ""), { signal: AbortSignal.timeout(10000) });
                 if (!res.ok) continue;
                 const json = await res.json();
-                const list = json.matches || [];
-                const match = list.find(mm => matchesLineupTeams(m, mm.home, mm.away)) || (list.length === 1 ? list[0] : null);
+                const match = (json.matches || []).find(mm => matchesLineupTeams(m, mm.home, mm.away));
                 if (match) return match.id;
             } catch (e) { /* ממשיכים ליום הבא */ }
         }
@@ -3418,24 +3423,19 @@ const MatchLineups = (() => {
             return !wantedDay || [wantedDay, shiftDay(wantedDay, -1), shiftDay(wantedDay, 1)].includes(day);
         });
     }
-    /* פרטי משחק מלאים (הרכבים, ציוני שחקנים, ציר זמן) — מהשרת של האתר עצמו,
-       שקורא את עמוד המשחק של FotMob. ה-API הציבורי דורש חתימה, העמוד פתוח,
-       והחיפוש לפי תאריך לא תלוי בשם המשחק (גם משחק שנרשם בעברית נמצא). */
+    /* פרטי משחק מלאים (הרכבים, ציוני שחקנים, ציר זמן) — מהשרת של מרכז ההתראות, לפי מזהה או לפי תאריך */
+    const ZITE_MATCH_URL = "https://workflows.zite.com/public/8wsdtq9hgp/api/matchDetails";
     const ziteMatchCache = {};
     async function ziteMatchDetails(id, date) {
         const key = (id || "") + "|" + (date || "");
         const c = ziteMatchCache[key];
-        if (c && Date.now() - c.at < (c.finished ? 60000 : 12000)) return c.res;
-        const day = String(date || "").slice(0, 10).replace(/-/g, "");
-        const url = id ? MATCH_DETAILS_URL + "?matchId=" + encodeURIComponent(String(id))
-            : MATCH_DETAILS_URL + "?date=" + encodeURIComponent(day);
-        const r = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20000) });
+        if (c && (c.finished || Date.now() - c.at < 12000)) return c.res;
+        const r = await fetch(ZITE_MATCH_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ inputs: { matchId: id ? String(id) : undefined, date: date || undefined }, mode: "live" }), signal: AbortSignal.timeout(20000) });
         if (!r.ok) return null;
         const j = await r.json();
-        const d = j && (j.data || j);
-        const res = d && d.header && d.content
-            ? { id: String(j.matchId || (j.matches && j.matches[0] && j.matches[0].id) || id || ""), data: d }
-            : null;
+        const out = (j && (j.output || j.result)) || j;
+        const res = out && out.data ? { id: String(out.matchId), data: out.data } : null;
         ziteMatchCache[key] = { at: Date.now(), res, finished: !!(res && res.data.header?.status?.finished) };
         return res;
     }
@@ -3461,12 +3461,7 @@ const MatchLineups = (() => {
             if (result) return result;
         }
         /* אין מזהה (למשל משחק שהוזן בעברית) — השרת מוצא את משחק ריאל לפי התאריך */
-        let byDate = null;
-        for (const day of [matchDateStr(m), shiftDay(matchDateStr(m), -1), shiftDay(matchDateStr(m), 1)]) {
-            if (!day) continue;
-            byDate = await ziteMatchDetails(null, day).catch(() => null);
-            if (byDate) break;
-        }
+        const byDate = await ziteMatchDetails(null, matchDateStr(m)).catch(() => null);
         return byDate && String(byDate.id) !== String(knownId) ? byDate : null;
     }
     async function fotmobPhotoMap(matchId) {
@@ -3769,7 +3764,7 @@ const MatchLineups = (() => {
     }
     /* התשובה עשויה להגיע בשני מבנים: lines (השרת הנוכחי) או startXI (גרסה קודמת) —
        כך ההרכב מוצג תמיד, גם לפני פרסום מחדש של השרת. */
-    /* סידור ההרכב לפי המערך: ההתקפה למעלה, השוער בתחתית, וכל שחקן בצד שלו */
+    /* סידור ההרכב לפי המערך. השוער למעלה, ולכן צד ימין של הקבוצה מוצג בשמאל המסך */
     function playerDepth(p, role) {
         const a = String(p.pos || "").toUpperCase();
         if (/^(G|GK)$/.test(a) || role === "GK") return 0;
@@ -3795,8 +3790,7 @@ const MatchLineups = (() => {
         let i = 0;
         return sizes.map((n, row) => {
             const slice = all.slice(i, i += n);
-            /* המגרש מצויר משמאל לימין, ובנתוני הספק x גדול יותר הוא צד שמאל של הקבוצה */
-            slice.sort((a, b) => coords ? b.p.layout.x - a.p.layout.x : playerSide(b) - playerSide(a));
+            slice.sort((a, b) => coords ? a.p.layout.x - b.p.layout.x : playerSide(a.p) - playerSide(b.p));
             return { role: row ? "LINE" : "GK", players: slice.map(x => x.p) };
         });
     }
@@ -3828,8 +3822,7 @@ const MatchLineups = (() => {
                 lines = [{ role: "XI", players }];
             }
         }
-        /* ההתקפה למעלה והשוער בתחתית, כמו בתרשים הרכב רגיל */
-        lines = arrangeByFormation(lines, t.formation).slice().reverse();
+        lines = arrangeByFormation(lines, t.formation);
         const updates = pitchUpdates.get(m.id);
         const isLive = getMatchStatus(m).isLive;
         const isSub = id => updates?.swaps.some(([on]) => on === id);
@@ -3906,7 +3899,7 @@ const MatchLineups = (() => {
         return `<section class="live-pitch"><h3>הרכבים בלייב</h3>${teams.length ? pitchesHTML(m, teams, "live") : '<p class="lineup-status">ההרכבים עדיין לא זמינים</p>'}</section>`;
     }
     let ratingsMatchId = null;
-    let ratingsPanelOpen = true;
+    let ratingsPanelOpen = true; /* סגור כברירת מחדל — נפתח רק בלחיצה */
     let ratingsTeamIndex = 0;
     function ratingMatch(entry) {
         const [home, away] = entry.header.teams;
@@ -3967,12 +3960,12 @@ const MatchLineups = (() => {
             return `<section class="ratings-team ${i===ratingsTeamIndex ? 'is-selected' : ''}">
                 <h3>${lineupImage(team.logo) ? `<img src="${lineupImage(team.logo)}" alt="" onerror="this.hidden=true">` : ""}${lineupEsc(team.name)}</h3>
                 ${rows(players.slice(0,4))}
-                ${players.length>4 ? rows(players.slice(4)) : ""}
+                ${players.length>4 ? `<details class="ratings-more"><summary>יתר השחקנים (${players.length-4})</summary>${rows(players.slice(4))}</details>` : ""}
             </section>`;
         }).join("");
         const switches = teams.map((t,i)=>`<button type="button" data-ratings-team="${i}" class="${i===ratingsTeamIndex?'is-selected':''}" aria-pressed="${i===ratingsTeamIndex}">${lineupEsc(t.name)}</button>`).join("");
-        setHTML(container, `<div class="ratings-panel">
-            <h2 class="ratings-heading"><span>ציוני שחקנים</span><small>מתעדכן אוטומטית</small></h2>
+        setHTML(container, `<details class="ratings-panel" ${ratingsPanelOpen ? "open" : ""}>
+            <summary class="ratings-heading"><span class="ratings-heading-icon">★</span><span>ציוני שחקנים</span><small>עונת 26/27</small></summary>
             <div class="ratings-content">
                 <div class="ratings-select"><label for="ratingMatchSelect">בחירת משחק</label>
                     <div class="ratings-match-name" dir="auto">${lineupEsc(selectedNames.join(" – "))}</div>
@@ -3984,11 +3977,7 @@ const MatchLineups = (() => {
                     ? '<p class="ratings-empty">אין כרגע ציונים מהשרת למשחק הזה. <button type="button" class="player-stats-retry" data-ratings-retry>נסו שוב</button></p>'
                     : '<p class="ratings-empty">טוען ציוני שחקנים…</p>'}
             </div>
-        </div>`);
-    }
-    function shouldRefreshRatedMatch(m, now) {
-        const kickoff = matchKickoff(m);
-        return !!kickoff && now >= kickoff - LINEUP_WINDOW_MS && now <= kickoff + 6 * 3600000;
+        </details>`);
     }
     function changeRatedMatch(id) {
         if (!ratingChoices().some(match => match.key === String(id))) return;
@@ -4384,7 +4373,7 @@ const MatchLineups = (() => {
   function loadEvents(m, force = false) {
     const old = pitchUpdates.get(m.id);
     if (evBusy[m.id]) return evBusy[m.id];
-    if (!force && Date.now() - (eventFetchTimes.get(m.id) || 0) < (old?.status?.finished ? 60000 : 10000)) return Promise.resolve();
+    if (!force && ((old?.status?.finished && evCache[m.id] !== undefined) || Date.now() - (eventFetchTimes.get(m.id) || 0) < 10000)) return Promise.resolve();
     eventFetchTimes.set(m.id, Date.now());
     matchDetailsStates.set(m.id, "loading");
     updatePlayerMatchDialog();
@@ -4477,11 +4466,6 @@ const MatchLineups = (() => {
   function refreshOpenEvents() {
     if (document.hidden) return; var seen = {};
     liveMatches().forEach(function (m) { seen[m.id] = 1; loadEvents(m); });
-    currentMatches.forEach(function (m) {
-      if (!seen[m.id] && shouldRefreshRatedMatch(m, Date.now())) { seen[m.id] = 1; loadEvents(m); }
-    });
-    var selected = ratingChoices().find(function (c) { return c.key === String(ratingsMatchId); });
-    if (selected && !selected.entry && !seen[selected.m.id] && document.getElementById("leagueHub").dataset.active === "ratings") loadEvents(selected.m);
     if (typeof lineupOpenMatchId !== "undefined" && lineupOpenMatchId && !seen[lineupOpenMatchId]) {
       var mm = currentMatches.filter(function (x) { return x && x.id === lineupOpenMatchId; })[0];
       if (mm && (!matchKickoff(mm) || matchKickoff(mm) - LINEUP_WINDOW_MS <= Date.now())) loadEvents(mm);
@@ -4882,7 +4866,7 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     var id = typeof targetNextMatchId !== "undefined" ? targetNextMatchId : null;
     var m = id && currentMatches.find(function (x) { return x && x.id === id; });
     var slot = document.getElementById("bxInsights");
-    if (!slot) { slot = document.createElement("section"); slot.id = "bxInsights"; slot.setAttribute("aria-label", "לקראת המשחק"); document.getElementById("hubPreview").replaceChildren(slot); }
+    if (!slot) { slot = document.createElement("section"); slot.id = "bxInsights"; slot.setAttribute("aria-label", "לקראת המשחק"); box.parentNode.insertBefore(slot, box.nextSibling); }
     var ko = m && matchKickoff(m);
     if (!m || (ko && Date.now() >= ko && !getMatchStatus(m).isEnded)) { slot.innerHTML = ""; insightFor = ""; return; }
     if (insightFor === m.id) return; insightFor = m.id;
@@ -4933,35 +4917,5 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
 .xa-ev .tl-red .tl-body { border: 1px solid rgba(248,113,113,.45); }
 .xa-ev .tl-score { font: 800 1.15rem 'JetBrains Mono', monospace; color: #f3c65d; }
 </style>
-
-<script>
-function selectLeagueTab(key) {
-  const hub = document.getElementById("leagueHub");
-  if (!hub.querySelector('[data-hub-tab="' + key + '"]')) return;
-  hub.dataset.active = key;
-  hub.querySelectorAll("[data-hub-tab]").forEach(button => {
-    const active = button.dataset.hubTab === key;
-    button.setAttribute("aria-selected", String(active));
-    button.tabIndex = active ? 0 : -1;
-    document.getElementById(button.getAttribute("aria-controls")).hidden = !active;
-  });
-  if (key === "ratings") {
-    renderPlayerRatings();
-    const choice = ratingChoices().find(c => c.key === String(ratingsMatchId));
-    if (choice && !choice.entry) window.xaLoadEvents?.(choice.m);
-  }
-}
-document.querySelector(".hub-tabs").addEventListener("keydown", event => {
-  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-  const tabs = [...document.querySelectorAll("[data-hub-tab]")];
-  const current = tabs.indexOf(document.activeElement);
-  if (current < 0) return;
-  event.preventDefault();
-  const index = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (current + (event.key === "ArrowLeft" ? 1 : -1) + tabs.length) % tabs.length;
-  selectLeagueTab(tabs[index].dataset.hubTab);
-  tabs[index].focus();
-});
-</script>
-
 </body>
 </html>
