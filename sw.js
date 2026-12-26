@@ -10,13 +10,13 @@ self.addEventListener("push", function (event) {
         body: data.body || data.message || "עדכון חדש במשחק",
         icon: ICON, badge: ICON, dir: "rtl", lang: "he",
         tag: data.tag || "blancos-push", renotify: true, vibrate: [180, 90, 180],
-        data: { url: data.url || "/" }
+        data: { url: data.url || self.registration.scope }
     };
     event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener("notificationclick", function (event) {
     event.notification.close();
-    var url = (event.notification.data && event.notification.data.url) || "/";
+    var url = (event.notification.data && event.notification.data.url) || self.registration.scope;
     event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
         for (var i = 0; i < list.length; i++) {
             if (list[i].url.indexOf(self.location.origin) === 0 && "focus" in list[i]) return list[i].focus();
