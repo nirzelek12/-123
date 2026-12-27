@@ -3778,7 +3778,7 @@ document.addEventListener("DOMContentLoaded",function(){
         if (!j) throw new Error("no event");
         return (j.keyEvents || []).map(e => {
             const t = String(e.type?.type || "");
-            const icon = t.startsWith("goal") || t === "penalty---scored" || t === "own-goal" ? "⚽" : t === "substitution" ? "🔄" : t === "yellow-card" ? "🟨" : t === "red-card" ? "🟥" : "";
+            const icon = t.startsWith("goal") || t === "penalty---scored" || t === "own-goal" ? "⚽" : t === "substitution" ? "🔄" : t === "yellow-card" ? "🟨" : t === "red-card" ? "🟥" : t === "penalty---missed" || t === "penalty---saved" ? "❌" : "";
             if (!icon) return null;
             const ps = (e.participants || []).map(x => x.athlete?.displayName).filter(Boolean);
             const text = icon === "🔄" && ps.length > 1 ? `${ps[0]} ⟵ ${ps[1]}` : (ps[0] || e.shortText || "") + (e.team?.displayName ? ` · ${e.team.displayName}` : "");
@@ -4550,7 +4550,7 @@ document.addEventListener("DOMContentLoaded",function(){
     if (t.indexOf("goal") >= 0) return "⚽";
     if (t.indexOf("card") >= 0) return c.indexOf("red") >= 0 ? "🟥" : "🟨";
     if (t.indexOf("sub") >= 0) return "🔄";
-    if (t.indexOf("var") >= 0) return "📺";
+    if (t === "missedpenalty") return "❌";
     return "";
   }
   function chipsHTML(m,actual) {
@@ -4611,7 +4611,11 @@ document.addEventListener("DOMContentLoaded",function(){
       matchDetailsStates.set(m.id, "ready");
       timelineFailures.delete(m.id);
       const ev = updates.events;
-      const primaryList = (Array.isArray(ev) ? ev : []).map(function (e) {
+      const all = Array.isArray(ev) ? ev : [];
+      /* VAR לא מוצג לבד: רק כתגית על אדום או פנדל שקרו עד 4 דקות ממנו */
+      const big = e => /red/i.test(e.card || "") || e.type === "MissedPenalty" || e.goalDescriptionKey === "penalty";
+      const varred = new Set(all.filter(e => e.type === "VAR").map(v => all.filter(e => big(e) && Math.abs(Number(e.time) - Number(v.time)) <= 4).sort((a, b) => Math.abs(a.time - v.time) - Math.abs(b.time - v.time))[0]).filter(Boolean));
+      const primaryList = all.map(function (e) {
         var icon = eventIcon(e); if (!icon) return null;
         var name = e.nameStr || (e.player && e.player.name) || e.fullName || "";
         var min = (e.time != null && e.time !== "" ? e.time + (e.overloadTime ? "+" + e.overloadTime : "") : String(e.timeStr || "").replace(/\s+/g, ""));
@@ -4623,6 +4627,8 @@ document.addEventListener("DOMContentLoaded",function(){
           text += " (" + _a + "-" + _b + ")";
         }
         var tmName = e.isHome === true ? updates.scoreTeams?.[0]?.name : e.isHome === false ? updates.scoreTeams?.[1]?.name : "";
+        if (e.goalDescriptionKey === "penalty") text += " · בפנדל";
+        if (varred.has(e)) text += " · VAR";
         if (tmName) text += " · " + tmName;
         return { min: min + "′", icon: icon, text: text };
       }).filter(Boolean).reverse();
@@ -5997,7 +6003,7 @@ html body .mcx-dt,html body .mcx-res{text-align:center;padding:12px!important}
       if(isSub){
         card='<span class="ev-tx"><span class="ev-p ev-in"><i>▲</i>'+av(inN)+'<b>'+esc(inN)+'</b></span><span class="ev-p ev-out"><i>▼</i>'+av(outN)+'<b>'+esc(outN)+'</b></span></span>';
       } else {
-        card=av(main)+'<span class="ev-tx"><b>'+esc(main)+'</b><small>'+(kind==='goal'?'שער':kind==='card'?(icon.indexOf('🟥')>-1?'כרטיס אדום':'כרטיס צהוב'):esc(icon))+(out?' · '+esc(out):'')+'</small></span>'+(score?'<em class="ev-sc" dir="ltr">'+esc(score)+'</em>':'');
+        card=av(main)+'<span class="ev-tx"><b>'+esc(main)+'</b><small>'+(kind==='goal'?'שער':kind==='card'?(icon.indexOf('🟥')>-1?'כרטיס אדום':'כרטיס צהוב'):icon==='❌'?'פנדל שהוחמץ':esc(icon))+(out?' · '+esc(out):'')+'</small></span>'+(score?'<em class="ev-sc" dir="ltr">'+esc(score)+'</em>':'');
       }
       card+='<img class="ev-logo" data-side="'+side+'" alt="">';
       rows+='<li class="ev k-'+kind+' s'+side+'"><span class="ev-card"><i>'+(isSub?'🔄':icon)+'</i>'+card+'</span><u dir="ltr">'+esc(min)+'</u></li>';
