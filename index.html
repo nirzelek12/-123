@@ -5997,6 +5997,7 @@ html body .mcx-dt,html body .mcx-res{text-align:center;padding:12px!important}
       li.querySelectorAll('.tl-body small:not(.tl-team)').forEach(function(s){out+=(out?' · ':'')+s.textContent.trim();});
       var isSub=/^נכנס/.test(main), kind=isSub?'sub':icon.indexOf('⚽')>-1?'goal':/[🟨🟥]/u.test(icon)?'card':'other';
       var inN=main.replace(/^נכנס:?\s*/,''), outN=out.replace(/^יצא:?\s*/,'');
+      var pair=main.split('⟵'); if(icon.indexOf('🔄')>-1&&pair.length===2){ isSub=true; kind='sub'; inN=pair[0].trim(); outN=pair[1].trim(); }
       var side=sideOf(isSub?inN:main,team,R), card;
       if(kind in n) n[kind]++;
       var half=parseInt(min,10)>45; if(prev!==null&&half!==prev) rows+='<li class="ev-half">מחצית</li>'; prev=half;
