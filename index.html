@@ -6528,7 +6528,7 @@ const COUNTRY={br:[flag("br"),"ברזיל"],fr:[flag("fr"),"צרפת"],es:[flag(
 const CLUB={rma:[crest(8633),"ריאל מדריד"],bar:[crest(8634),"ברצלונה"],atm:[crest(9906),"אתלטיקו"],psg:[crest(9847),"פ.ס.ז׳"],mun:[crest(10260),"מנ׳ יונייטד"],mci:[crest(8456),"מנ׳ סיטי"],liv:[crest(8650),"ליברפול"],che:[crest(8455),"צ׳לסי"],ars:[crest(9825),"ארסנל"],juv:[crest(9885),"יובנטוס"],mil:[crest(8564),"מילאן"],int:[crest(8636),"אינטר"],bay:[crest(9823),"באיירן"]};
 const AWARD={ballon:[ico('<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 15l-1 6h8l-1-6"/></svg>'),"כדור הזהב"],wc:[ico('<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M6 9h12M12 3c2.5 3 2.5 9 0 12-2.5-3-2.5-9 0-12M12 15v6M8 21h8"/></svg>'),"מונדיאל"],ucl:[ico('<svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.5 3.4 4.8M17 6h3c0 3-1.5 4.5-3.4 4.8M12 15v4M8 20.5h8"/></svg>'),"ליגת האלופות"],pl:[ico('<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 5-3.200 8-7.500 9.500-4.300-1.500-7.500-4.500-7.500-9.500V6z"/></svg>'),"פרמייר ליג"]};
 const CATS={...COUNTRY,...CLUB,...AWARD};
-const OTHER={hr:"קרואטי",en:"אנגלי",se:"שוודי",uy:"אורוגוואי",be:"בלגי",it:"איטלקי",eg:"מצרי",pl_:"פולני",nl:"הולנדי",no:"נורבגי",wal:"וולשי"};
+const OTHER={ng:"ניגרי",cm:"קמרוני",ci:"חוף השנהב",sn:"סנגלי",ma:"מרוקאי",dz:"אלג׳יראי",gh:"גנאי",lr:"ליברי",kr:"דרום קוריאני",co:"קולומביאני",cl:"צ׳יליאני",mx:"מקסיקני",ua:"אוקראיני",cz:"צ׳כי",si:"סלובני",ba:"בוסני",rs:"סרבי",bg:"בולגרי",ge:"גאורגי",at:"אוסטרי",ch:"שוויצרי",dk:"דני",ca:"קנדי",tr:"טורקי",sk:"סלובקי",ru:"רוסי",hr:"קרואטי",en:"אנגלי",se:"שוודי",uy:"אורוגוואי",be:"בלגי",it:"איטלקי",eg:"מצרי",pl_:"פולני",nl:"הולנדי",no:"נורבגי",wal:"וולשי"};
 const label=t=>CATS[t]?(COUNTRY[t]?"נבחרת: ":CLUB[t]?"שיחק ב: ":"")+CATS[t][1]:OTHER[t];
 const STARS=`כריסטיאנו רונאלדו:pt rma mun juv pl ballon ucl|ליאו מסי:ar bar psg ballon wc ucl|ניימאר:br bar psg ucl|אמבפה:fr rma psg wc|מודריץ׳:hr rma pl ballon ucl|זידאן:fr rma juv ballon wc ucl|רונאלדו נזאריו:br rma bar int mil ballon wc|רונאלדיניו:br bar psg mil ballon wc ucl|בקהאם:en rma mun psg mil pl ucl|קאקה:br rma mil ballon wc ucl|בנזמה:fr rma ballon ucl|פיגו:pt rma bar int ballon ucl|ראמוס:es rma psg wc ucl|קסיאס:es rma wc ucl|צ׳אבי:es bar wc ucl|אינייסטה:es bar wc ucl|פוגבה:fr juv mun pl wc|איברהימוביץ׳:se bar juv int mil mun psg pl|סוארס:uy bar pl ucl liv atm|בייל:wal rma pl ucl|די מריה:ar rma mun psg juv pl wc ucl|קאזמירו:br rma mun pl ucl|ויניסיוס:br rma ucl|בלינגהאם:en rma ucl|קורטואה:be rma pl ucl che atm|רודרי:es pl ballon wc ucl mci atm|קרוס:de rma wc ucl bay|סלאח:eg pl ucl liv che|אנרי:fr bar juv pl wc ucl ars|בופון:it juv psg wc|פירלו:it juv mil int wc ucl|מרסלו:br rma ucl|לבנדובסקי:pl_ bar bay ucl|נוייר:de bay wc ucl|מולר:de bay wc ucl|אזאר:be rma che pl ucl|פברגאס:es bar ars che pl wc|אגוארו:ar bar atm mci pl|טורס:es atm liv che mil pl wc ucl|צ׳אבי אלונסו:es rma liv bay pl wc ucl|רובן:nl rma che bay pl ucl|אוזיל:de rma ars pl wc|תיאגו סילבה:br psg mil che pl ucl|גריזמן:fr atm bar wc|דה בראונה:be che mci pl ucl|הולאנד:no mci pl ucl|ואן פרסי:nl ars mun pl|קוטיניו:br int liv bar bay pl ucl`.split("|").map(x=>{const[n,t]=x.split(":");return{n,t:t.split(" ")}});
 /* players taken from the match data already in the site */
@@ -6555,12 +6555,212 @@ STARS.forEach((p,i)=>{p.wiki=EN[i];p.en=EN[i].replace(/ \(.*\)/,"")});
 const plain=v=>String(v).normalize("NFD").replace(/[\u0300-\u036f'’׳.]/g,"").toLowerCase().trim();
 const findIn=(list,v)=>{const t=plain(v);if(t.length<2)return;const names=p=>[p.n,p.en||p.n].map(plain);return list.find(p=>names(p).includes(t))||list.find(p=>names(p).some(n=>n.split(" ").pop()===t))};
 const wikiPhoto=p=>{const el=$("#gFace");if(!el)return;const set=u=>{if(u&&el.isConnected){el.src=u;el.hidden=false}};if(p.photo)return set(p.photo);fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(p.wiki)).then(r=>r.json()).then(j=>set(p.photo=j.thumbnail&&j.thumbnail.source)).catch(()=>{})};
-const DECOYS="Jarrod Bowen:|Ollie Watkins:|Tomáš Souček:|James Ward-Prowse:|Aleksandar Mitrović:|Kaoru Mitoma:|Artem Dovbyk:|Chris Wood (footballer, born 1991):|Teemu Pukki:|Domenico Berardi:|Duván Zapata:|Luis Muriel:|Wissam Ben Yedder:fr|Nabil Fekir:fr|Florian Thauvin:fr|Iago Aspas:es liv|Joselu:es rma|Borja Iglesias:es|Gerard Moreno:es|Lucas Ocampos:ar mil|Papu Gómez:ar|Max Kruse:de|Jonas Hofmann:de|Raphael Veiga:br|Rafa Silva:pt".split("|").map(x=>{const[w,t]=x.split(":"),n=w.replace(/ \(.*\)/,"");return{n,en:n,wiki:w,t:t?t.split(" "):[]}});
+const MORE=`טוטי;Francesco Totti;it wc;F76
+דל פיירו;Alessandro Del Piero;it juv wc ucl;F74
+קנבארו;Fabio Cannavaro;it int juv rma ballon wc;D73
+מלדיני;Paolo Maldini;it mil ucl;D68
+נסטה;Alessandro Nesta;it mil wc ucl;D76
+גאטוזו;Gennaro Gattuso;it mil wc ucl;M78
+קייליני;Giorgio Chiellini;it juv;D84
+בונוצ׳י;Leonardo Bonucci;it int juv mil;D87
+ואראטי;Marco Verratti;it psg;M92
+דונארומה;Gianluigi Donnarumma;it mil psg mci pl ucl;G99
+איניזאגי;Filippo Inzaghi;it juv mil wc ucl;F73
+וויירי;Christian Vieri;it juv atm int mil;F73
+זאמברוטה;Gianluca Zambrotta;it juv bar mil wc;D77
+בלוטלי;Mario Balotelli;it int mci mil liv pl ucl;F90
+ז׳ורז׳יניו;Jorginho (footballer, born December 1991);it che ars pl ucl;M91
+בארזי;Franco Baresi;it mil wc ucl;D60
+זאנטי;Javier Zanetti;ar int ucl;D73
+טבס;Carlos Tevez;ar mun mci juv pl ucl;F84
+היגוואין;Gonzalo Higuaín;ar rma juv mil che pl;F87
+מסצ׳ראנו;Javier Mascherano;ar liv bar pl ucl;M84
+קרספו;Hernán Crespo;ar int che mil pl;F75
+ריקלמה;Juan Román Riquelme;ar bar;M78
+ורון;Juan Sebastián Verón;ar mun che int pl;M75
+באטיסטוטה;Gabriel Batistuta;ar int;F69
+סימאונה;Diego Simeone;ar atm int;M70
+איקארדי;Mauro Icardi;ar int psg;F93
+דיבאלה;Paulo Dybala;ar juv wc;F93
+אלבארס;Julián Álvarez;ar mci atm pl wc ucl;F00
+אנסו פרננדס;Enzo Fernández;ar che pl wc;M01
+מק אליסטר;Alexis Mac Allister;ar liv pl wc;M98
+אמיליאנו מרטינס;Emiliano Martínez;ar ars pl wc;G92
+לאוטרו מרטינס;Lautaro Martínez;ar int wc;F97
+גרנאצ׳ו;Alejandro Garnacho;ar mun che pl;F04
+רוברטו קרלוס;Roberto Carlos (footballer);br int rma wc ucl;D73
+קאפו;Cafu;br mil wc ucl;D70
+ריבאלדו;Rivaldo;br bar mil ballon wc ucl;M72
+אדריאנו;Adriano (footballer, born February 1982);br int;F82
+רוביניו;Robinho;br rma mci mil pl;F84
+דני אלבס;Dani Alves;br bar juv psg ucl;D83
+הולק;Hulk (footballer);br;F86
+אוסקר;Oscar (footballer, born 1991);br che pl;M91
+ויליאן;Willian (footballer, born 1988);br che ars pl;M88
+פירמינו;Roberto Firmino;br liv pl ucl;F91
+גבריאל ז׳סוס;Gabriel Jesus;br mci ars pl;F97
+אליסון;Alisson;br liv pl ucl;G92
+אדרסון;Ederson (footballer, born 1993);br mci pl ucl;G93
+מרקיניוס;Marquinhos;br psg ucl;D94
+ריצ׳רליסון;Richarlison;br pl;F97
+רודריגו;Rodrygo;br rma ucl;F01
+אנדריק;Endrick (footballer, born 2006);br rma;F06
+מיליטאו;Éder Militão;br rma ucl;D98
+פאביניו;Fabinho (footballer, born 1993);br rma liv pl ucl;M93
+ראפיניה;Raphinha;br bar pl;F96
+ראול;Raúl (footballer);es atm rma ucl;F77
+פויול;Carles Puyol;es bar wc ucl;D78
+פיקה;Gerard Piqué;es mun bar pl wc ucl;D87
+דויד וייה;David Villa;es bar atm wc ucl;F81
+דויד סילבה;David Silva;es mci pl wc;M86
+מאטה;Juan Mata;es che mun pl wc ucl;M88
+בוסקטס;Sergio Busquets;es bar wc ucl;M88
+אלבה;Jordi Alba;es bar;D89
+מוראטה;Álvaro Morata;es rma juv che atm mil pl ucl;F92
+איסקו;Isco;es rma ucl;M92
+אסנסיו;Marco Asensio;es rma psg pl ucl;M96
+ריינה;Pepe Reina;es bar liv bay mil pl wc;G82
+דה חאה;David de Gea;es atm mun pl;G90
+קרבחאל;Dani Carvajal;es rma ucl;D92
+נאצ׳ו;Nacho (footballer, born 1990);es rma ucl;D90
+לוקאס ואסקס;Lucas Vázquez;es rma ucl;M91
+פדרו;Pedro (footballer, born July 1987);es bar che pl wc ucl;F87
+למין ימאל;Lamine Yamal;es bar;F07
+פדרי;Pedri;es bar;M02
+גאבי;Gavi (footballer);es bar;M04
+אולמו;Dani Olmo;es bar;M98
+ניקו וויליאמס;Nico Williams;es;F02
+הנרי ריברי;Franck Ribéry;fr bay ucl;M83
+ויירה;Patrick Vieira;fr mil juv int mci ars pl wc;M76
+טרזגה;David Trezeguet;fr juv wc;F77
+מאקללה;Claude Makélélé;fr rma che psg pl ucl;M73
+תוראם;Lilian Thuram;fr juv bar wc;D72
+אבידל;Eric Abidal;fr bar ucl;D79
+ואראן;Raphaël Varane;fr rma mun pl wc ucl;D93
+קאנטה;N'Golo Kanté;fr che pl wc ucl;M91
+ז׳ירו;Olivier Giroud;fr ars che mil pl wc ucl;F86
+דמבלה;Ousmane Dembélé;fr bar psg ballon wc ucl;F97
+צ׳ואמני;Aurélien Tchouaméni;fr rma ucl;M00
+קמאבינגה;Eduardo Camavinga;fr rma ucl;M02
+ליזראזו;Bixente Lizarazu;fr bay wc ucl;D69
+ליוריס;Hugo Lloris;fr pl wc;G86
+קואמן;Kingsley Coman;fr psg juv bay ucl;F96
+נאסרי;Samir Nasri;fr ars mci pl;M87
+בלאק;Michael Ballack;de bay che pl;M76
+קאהן;Oliver Kahn;de bay ucl;G69
+להאם;Philipp Lahm;de bay wc ucl;D83
+שוויינשטייגר;Bastian Schweinsteiger;de bay mun pl wc ucl;M84
+קלוזה;Miroslav Klose;de bay wc;F78
+פודולסקי;Lukas Podolski;de bay ars int pl wc;F85
+גצה;Mario Götze;de bay wc;M92
+קדירה;Sami Khedira;de rma juv wc ucl;M87
+גונדואן;İlkay Gündoğan;de mci bar pl ucl;M90
+סאנה;Leroy Sané;de mci bay pl;F96
+האברץ;Kai Havertz;de che ars pl ucl;F99
+מוסיאלה;Jamal Musiala;de bay;M03
+וירץ;Florian Wirtz;de liv pl;M03
+רידיגר;Antonio Rüdiger;de che rma pl ucl;D93
+קימיך;Joshua Kimmich;de bay ucl;M95
+רוי קוסטה;Rui Costa;pt mil ucl;M72
+דקו;Deco;pt bar che pl ucl;M77
+פפה;Pepe (footballer, born 1983);pt rma ucl;D83
+נאני;Nani;pt mun pl ucl;F86
+קוואלה;Ricardo Carvalho;pt che rma pl ucl;D78
+קוואלרזמה;Ricardo Quaresma;pt bar int che pl ucl;F83
+ברונו פרננדש;Bruno Fernandes;pt mun pl;M94
+ברנרדו סילבה;Bernardo Silva;pt mci pl ucl;M94
+רובן דיאש;Rúben Dias;pt mci pl ucl;D97
+ז׳ואאו פליקס;João Félix;pt atm che bar mil pl;F99
+ראפאל לאאו;Rafael Leão;pt mil;F99
+ז׳ואאו קנסלו;João Cancelo;pt int juv mci bay bar pl;D94
+ג׳רארד;Steven Gerrard;en liv pl ucl;M80
+למפארד;Frank Lampard;en che mci pl ucl;M78
+רוני;Wayne Rooney;en mun pl ucl;F85
+סקולס;Paul Scholes;en mun pl ucl;M74
+גיגס;Ryan Giggs;wal mun pl ucl;M73
+טרי;John Terry;en che pl ucl;D80
+פרדיננד;Rio Ferdinand;en mun pl ucl;D78
+אואן;Michael Owen;en liv rma mun pl ballon;F79
+קיין;Harry Kane;en bay pl;F93
+סטרלינג;Raheem Sterling;en liv mci che ars pl;F94
+ראשפורד;Marcus Rashford;en mun bar pl;F97
+פודן;Phil Foden;en mci pl ucl;M00
+סאקה;Bukayo Saka;en ars pl;F01
+פאלמר;Cole Palmer;en mci che pl ucl;M02
+סטאריג׳;Daniel Sturridge;en mci che liv pl ucl;F89
+ואן דייק;Virgil van Dijk;nl liv pl ucl;D91
+סניידר;Wesley Sneijder;nl rma int ucl;M84
+זיידורף;Clarence Seedorf;nl rma int mil ucl;M76
+דאווידס;Edgar Davids;nl mil juv int bar pl ucl;M73
+קלויברט;Patrick Kluivert;nl mil bar ucl;F76
+ואן ניסטלרוי;Ruud van Nistelrooy;nl mun rma pl;F76
+ואן דר סאר;Edwin van der Sar;nl juv mun pl ucl;G70
+ברגקאמפ;Dennis Bergkamp;nl int ars pl;F69
+דה יונג;Frenkie de Jong;nl bar;M97
+דה ליכט;Matthijs de Ligt;nl juv bay mun pl;D99
+דפאי;Memphis Depay;nl mun bar atm pl;F94
+לוקאקו;Romelu Lukaku;be che mun int pl;F93
+קומפאני;Vincent Kompany;be mci pl;D86
+קראסקו;Yannick Carrasco;be atm;M93
+מודאסר דוקו;Jérémy Doku;be mci pl;F02
+אוסימן;Victor Osimhen;ng;F98
+אטו;Samuel Eto'o;cm rma bar int che pl ucl;F81
+דרוגבה;Didier Drogba;ci che pl ucl;F78
+יאיא טורה;Yaya Touré;ci bar mci pl ucl;M83
+מאנה;Sadio Mané;sn liv bay pl ucl;F92
+חכימי;Achraf Hakimi;ma rma int psg ucl;D98
+בונו;Yassine Bounou;ma atm;G91
+בראהים דיאס;Brahim Díaz;ma mci rma mil pl ucl;M99
+זייש;Hakim Ziyech;ma che pl ucl;M93
+מהרז;Riyad Mahrez;dz mci pl ucl;F91
+אסיאן;Michael Essien;gh che rma mil pl ucl;M82
+ג׳ורג׳ ווהא;George Weah;lr psg mil che mci pl ballon;F66
+סון;Son Heung-min;kr pl;F92
+פארק ג׳י סונג;Park Ji-sung;kr mun pl ucl;M81
+חאמס;James Rodríguez;co rma bay ucl;M91
+פלקאו;Radamel Falcao;co atm mun che pl;F86
+לואיס דיאס;Luis Díaz (footballer, born 1997);co liv bay pl;F97
+אלקסיס סאנצ׳ס;Alexis Sánchez;cl bar ars mun int pl;F88
+וידאל;Arturo Vidal;cl juv bay bar int;M87
+צ׳יצ׳ריטו;Javier Hernández;mx mun rma pl;F88
+קבאני;Edinson Cavani;uy psg mun pl;F87
+פורלאן;Diego Forlán;uy mun atm int pl;F79
+גודין;Diego Godín;uy atm int;D86
+ואלוורדה;Federico Valverde;uy rma ucl;M98
+נונייס;Darwin Núñez;uy liv pl;F99
+שבצ׳נקו;Andriy Shevchenko;ua mil che pl ballon ucl;F76
+נדבד;Pavel Nedvěd;cz juv ballon;M72
+צ׳ך;Petr Čech;cz che ars pl ucl;G82
+אובלאק;Jan Oblak;si atm;G93
+ג׳קו;Edin Džeko;ba mci int pl;F86
+מנדז׳וקיץ׳;Mario Mandžukić;hr bay atm juv mil ucl;F86
+ראקיטיץ׳;Ivan Rakitić;hr bar ucl;M88
+קובאצ׳יץ׳;Mateo Kovačić;hr int rma che mci pl ucl;M94
+וידיץ׳;Nemanja Vidić;rs mun int pl ucl;D81
+ולאחוביץ׳;Dušan Vlahović;rs juv;F00
+סטויצ׳קוב;Hristo Stoichkov;bg bar ballon ucl;F66
+ברבטוב;Dimitar Berbatov;bg mun pl;F81
+קבארצחליה;Khvicha Kvaratskhelia;ge psg ucl;F01
+אלאבה;David Alaba;at bay rma ucl;D92
+שאקירי;Xherdan Shaqiri;ch bay int liv pl ucl;M91
+אריקסן;Christian Eriksen;dk int mun pl;M92
+שמייכל;Peter Schmeichel;dk mun mci pl ucl;G63
+אלפונסו דייויס;Alphonso Davies;ca bay ucl;D00
+ארדה גולר;Arda Güler;tr rma;M05
+האמשיק;Marek Hamšík;sk;M87
+ארשאבין;Andrey Arshavin;ru ars pl;M81
+אודגור;Martin Ødegaard;no rma ars pl;M98
+איסאק;Alexander Isak;se liv pl;F99
+ריס ג׳יימס;Reece James;en che pl ucl;D99`.split("\n").map(x=>{const[n,w,t,b]=x.split(";");return{n,wiki:w,en:w.replace(/ \(.*\)/,""),t:t.split(" "),b}});
+const DECOYS="Jarrod Bowen:en pl|Ollie Watkins:en pl|Tomáš Souček:cz pl|James Ward-Prowse:en pl|Aleksandar Mitrović:rs pl|Kaoru Mitoma:pl|Artem Dovbyk:|Chris Wood (footballer, born 1991):pl|Teemu Pukki:pl|Domenico Berardi:it|Duván Zapata:|Luis Muriel:|Wissam Ben Yedder:fr|Nabil Fekir:fr wc|Florian Thauvin:fr pl wc|Iago Aspas:es liv pl|Joselu:es rma pl ucl|Borja Iglesias:es|Gerard Moreno:es|Lucas Ocampos:ar mil|Papu Gómez:ar wc|Max Kruse:de|Jonas Hofmann:de|Raphael Veiga:br|Rafa Silva:pt".split("|").map(x=>{const[w,t]=x.split(":"),n=w.replace(/ \(.*\)/,"");return{n,en:n,wiki:w,t:t?t.split(" "):[]}});
 let bingoTimed=false;
+const seenList=()=>{try{return JSON.parse(localStorage.getItem("gSeen"))||[]}catch(e){return[]}};
+const fresh=list=>{const seen=seenList(),m=mix(list);return[...m.filter(p=>!seen.includes(p.wiki)),...m.filter(p=>seen.includes(p.wiki)).sort((a,b)=>seen.indexOf(a.wiki)-seen.indexOf(b.wiki))]};
+const markSeen=p=>{try{const l=seenList().filter(w=>w!==p.wiki);l.push(p.wiki);localStorage.setItem("gSeen",JSON.stringify(l.slice(-160)))}catch(e){}};
 function makeBoard(){
  for(;;){
   const cats=mix([...mix(Object.keys(COUNTRY)).slice(0,4),...mix(Object.keys(CLUB)).slice(0,9),...mix(Object.keys(AWARD)).slice(0,3)]);
-  const deck=mix([...mix(STARS).slice(0,30),...mix(DECOYS).slice(0,20)]),owner=new Map();
+  const deck=mix([...fresh(STARS).slice(0,32),...fresh(DECOYS).slice(0,10)]),owner=new Map();
   const place=(c,seen)=>deck.some((p,k)=>{if(!p.t.includes(c)||seen.has(k))return false;seen.add(k);if(!owner.has(k)||place(owner.get(k),seen)){owner.set(k,c);return true}return false});
   if(cats.every(c=>place(c,new Set())))return{cats,deck};
  }
@@ -6574,7 +6774,7 @@ function bingoStart(){
  const draw=()=>{
   const p=deck[i],win=done.size===16,over=win||!p||miss>=3;
   view(`<div class="bn-hearts" aria-label="${miss} מתוך 3 טעויות">${[0,1,2].map(k=>`<i class="${k<3-miss?"on":""}"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.800-8-11a4.500 4.500 0 018-2.500A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z"/></svg></i>`).join("")}</div><div class="g-card">${over?"":`<em>לאן הוא שייך?</em>`}<b>${win?"בינגו! 🎉":miss>=3?"3 טעויות, נפסלתם":!p?"נגמרו השחקנים":`<img id="gFace" alt="" hidden><bdi>${esc(p.en)}</bdi>`}</b><span class="bn-prog"><i style="width:${done.size/16*100}%"></i></span><small><span>${done.size} מתוך 16</span><span>${over?"שיא "+best("gBingo4",done.size):"נשארו "+(deck.length-i)+" שחקנים"}</span></small></div><div class="g-msg" role="status">${msg}</div><div class="g-bingo">${cats.map(c=>`<button data-c="${c}" class="${done.has(c)?"on":""}">${done.has(c)?`<i class="bn-v"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><small>${esc(done.get(c))}</small>`:CATS[c][0]}<span>${CATS[c][1]}</span></button>`).join("")}</div><div class="g-two">${over?`<button id="gNew">לוח חדש</button>`:`<button id="gSkip">דלג</button><button id="gWild" ${wild?"":"disabled"}>ג׳וקר${wild?" · 1":""}</button>`}</div>`);
-  if(!over)wikiPhoto(p);
+  if(!over){wikiPhoto(p);markSeen(p)}
   clearInterval(tick);
   if(!over){
    $(".g-msg").insertAdjacentHTML("beforebegin",`<button type="button" id="gTimer" disabled ${bingoTimed?"":"hidden"}></button>`);
@@ -6595,11 +6795,11 @@ function bingoStart(){
 function quiz(photo,score=0){
  const list=photo?pool():STARS;
  if(list.length<4)return view("אין עדיין מספיק שחקנים");
- const opts=mix(list).slice(0,4),a=opts[Math.random()*4|0];let step=0;
+ const a=mix(list)[0],opts=mix([a,...mix(list).filter(o=>o!==a&&(photo||!a.t.every(t=>o.t.includes(t)))).slice(0,3)]);let step=0;
  const clues=photo?[]:mix(a.t).slice(0,4).map(label);
  view(`<div>רצף: ${score} · שיא ${best(photo?"gBlur":"gWho",score)}</div>${photo?`<div class="g-photo"><img id="gImg" src="${img(a.id)}" alt="שחקן מטושטש" style="filter:blur(22px)"></div>`:`<div class="g-big" id="gClue">${clues[0]}</div>`}<button id="gHint">${photo?"פחות טשטוש":"עוד רמז"}</button>${photo?`<input id="gIn" dir="auto" placeholder="מי השחקן? כתבו שם" autocomplete="off"><button id="gGo">נחש</button>`:""}<div class="g-two">${photo?"":opts.map((o,k)=>`<button data-k="${k}">${esc(o.n)}</button>`).join("")}</div>`);
  $("#gHint").onclick=()=>{step++;if(photo)$("#gImg").style.filter=`blur(${Math.max(22-step*7,5)}px)`;else $("#gClue").innerHTML=clues.slice(0,step+1).join("<br>")};
- if(photo){const go=()=>{const v=$("#gIn").value;if(!v.trim())return;const ok=!!findIn([a],v);$("#gImg").style.filter="none";$("#gGo").disabled=$("#gIn").disabled=$("#gHint").disabled=true;if(ok)party();$("#gView").insertAdjacentHTML("beforeend",`<div class="g-big">${ok?"✅ נכון!":"❌ התשובה: "+esc(a.n)}</div><button id="gNew">שחקן הבא</button>`);$("#gNew").onclick=()=>quiz(true,ok?score+1:0);best("gBlur",ok?score+1:score)};$("#gGo").onclick=go;$("#gIn").onkeydown=e=>e.key==="Enter"&&go()}
+ if(photo){const go=()=>{const v=$("#gIn").value;if(!v.trim())return;const ok=!!findIn([a],v);$("#gImg").style.filter="none";$("#gGo").disabled=$("#gIn").disabled=$("#gHint").disabled=true;if(ok)party();$("#gView").insertAdjacentHTML("beforeend",`<div class="g-big">${ok?"✅ נכון!":"❌ התשובה: "+esc(a.n)}</div><button id="gNew">שחקן הבא</button>`);$("#gNew").onclick=()=>quiz(true,ok?score+1:0);best("gBlur",ok?score+1:score)};$("#gGo").onclick=go;$("#gIn").onkeydown=e=>{if(e.key==="Enter")go()}}
  root.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
   const ok=opts[b.dataset.k]===a;
   root.querySelectorAll("[data-k]").forEach(x=>{x.disabled=true;if(opts[x.dataset.k]===a)x.classList.add("on")});
@@ -6670,6 +6870,7 @@ async function lineup(){
  };draw();
 }
 const BIO="F85 F87 F92 F98 M85 M72 F76 F80 M75 M82 F87 M72 D86 G81 M80 M84 M93 F81 F87 F89 F88 M92 F00 M03 G92 M96 M90 F92 F77 G78 M79 D88 F88 G86 F89 F91 M87 F88 F84 M81 F84 M88 D84 F91 M91 F00 F83 M92".split(" ");
+MORE.forEach(p=>{STARS.push(p);BIO.push(p.b)});
 const yearOf=i=>(+BIO[i].slice(1)<30?2000:1900)+ +BIO[i].slice(1);
 function party(){
  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -6724,7 +6925,7 @@ function whoAmI(daily){
    if(daily!==true){$("#gAgain").onclick=()=>whoAmI();return}
    $("#gShare").onclick=e=>{const g=tries.map(p=>[nat(p)===nat(a),p.pos===a.pos,p.year===a.year,p===a].map(ok=>ok?"🟩":"⬛").join("")).join("\n");navigator.clipboard?.writeText(`האתגר היומי ${day}: ${won?tries.length:"X"}/8\n${g}`).then(()=>e.target.textContent="הועתק ✅",()=>e.target.textContent="ההעתקה נכשלה")};return}
   const go=()=>{const p=findIn(list,$("#gIn").value);if(!p)return draw("לא מצאתי שחקן כזה, בדקו את האיות");if(tries.includes(p))return draw("כבר ניחשתם אותו");tries.push(p);if(daily===true)try{localStorage.setItem(key,JSON.stringify(tries.map(p=>p.n)))}catch(e){}if(p===a)party();draw()};
-  $("#gGo").onclick=go;$("#gIn").onkeydown=e=>e.key==="Enter"&&go();
+  $("#gGo").onclick=go;$("#gIn").onkeydown=e=>{if(e.key==="Enter")go()};
  };draw();
 }
 const GI={"day": "<rect class='f' x='3' y='5' width='18' height='16' rx='4'/><path d='M3 10h18M8 3v4M16 3v4'/><path class='s' d='M12 12.2l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z'/>", "xi": "<path class='f' d='M8 3L3 6.5l2 4.5 2-1V21h10V10l2 1 2-4.5L16 3c-.8 1.6-2.2 2.4-4 2.4S8.8 4.6 8 3z'/><path d='M8 3L3 6.5l2 4.5 2-1V21h10V10l2 1 2-4.5L16 3c-.8 1.6-2.2 2.4-4 2.4S8.8 4.6 8 3z'/><path d='M10.5 12.5L12.5 11v6'/><path d='M14.5 11v6'/>", "bingo": "<rect class='s' x='3.0' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='9.4' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='15.8' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='3.0' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='s' x='9.4' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='15.8' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='3.0' y='15.8' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='9.4' y='15.8' width='5.2' height='5.2' rx='1.4'/><rect class='s' x='15.8' y='15.8' width='5.2' height='5.2' rx='1.4'/>", "xo": "<path d='M3.5 8l6 8M9.5 8l-6 8'/><circle class='f' cx='16.8' cy='12' r='4.2'/><circle cx='16.8' cy='12' r='4.2'/>", "photo": "<path d='M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3'/><circle class='f' cx='12' cy='10' r='3.4'/><circle cx='12' cy='10' r='3.4'/><path class='f' d='M6.5 18c1-3 3-4 5.5-4s4.500 1 5.500 4z'/><path d='M6.500 18c1-3 3-4 5.500-4s4.500 1 5.500 4'/>", "clue": "<path class='f' d='M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0012 3z'/><path d='M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0012 3zM9.500 19h5M10.500 21.500h3'/>", "age": "<path class='f' d='M4 21v-7a3 3 0 013-3h10a3 3 0 013 3v7z'/><path d='M4 21v-7a3 3 0 013-3h10a3 3 0 013 3v7zM3 21h18M4 15.500c2 2 3.500-1.500 5.300 0s3.400 1.500 5.400 0 3.300 1.500 5.300 0M12 11V8'/><path class='s' d='M12 2.500c1.500 1.700 1.500 3.300 0 3.700-1.500-.4-1.500-2 0-3.700z'/>", "cup": "<path class='f' d='M7 4h10v6a5 5 0 01-10 0z'/><path d='M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.500 4.500 3.400 4.800M17 6h3c0 3-1.500 4.500-3.400 4.800M12 15v4M8 20.500h8'/>"};
