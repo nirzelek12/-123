@@ -1336,60 +1336,45 @@ document.addEventListener("DOMContentLoaded",function(){
     <section id="playerRatingsSection" aria-label="ציוני שחקנים"></section>
         <details class="admin-panel" id="adminPanel" open>
             <summary class="admin-summary"><span class="admin-ico">⚙️</span><span><b>ניהול הליגה</b><small>הוספת פנאליסט או משחק חדש</small></span><span class="admin-chev">▾</span></summary>
-        <div class="controls-section">
-            <div class="control-card">
-                <span class="section-label"><span class="sl-ico">👤</span> פנאליסט חדש</span>
-                <div class="form-group">
-                    <input type="text" id="newPlayerName" placeholder="שם שחקן חדש...">
-                    <button class="action-submit-btn" onclick="addNewPlayer()">+ הוסף</button>
+        <div class="controls-section ad">
+            <div class="ad-tabs" role="tablist">
+                <button type="button" class="on" data-ad="match">משחק חדש</button><button type="button" data-ad="players">שחקנים</button><button type="button" data-ad="backup">גיבוי</button>
+            </div>
+            <div class="ad-card" data-pane="match">
+                <h3>הוספת משחק</h3>
+                <label for="adOpp">היריבה</label>
+                <input type="text" id="adOpp" placeholder="למשל: ליברפול" autocomplete="off">
+                <label>איפה</label>
+                <div class="ad-chips" data-set="venue"><button type="button" class="on" data-v="בית">בית</button><button type="button" data-v="חוץ">חוץ</button></div>
+                <label>מסגרת</label>
+                <div class="ad-chips wrap" data-set="comp"><button type="button" class="on" data-v="ליגה">לה ליגה</button><button type="button" data-v="ליגת האלופות">ליגת האלופות</button><button type="button" data-v="גביע המלך">גביע המלך</button><button type="button" data-v="סופר קופה ספרדי">סופר קופה ספרדי</button><button type="button" data-v="סופר קופה אירופי">סופר קופה אירופי</button></div>
+                <div class="ad-when">
+                    <div><label for="adDate">תאריך</label><input type="date" id="adDate" min="2025-01-01" max="2028-12-31"></div>
+                    <div><label for="newMatchTime">שעה</label><input type="time" id="newMatchTime" value="22:00"></div>
+                </div>
+                <button type="button" class="ad-go" id="adAdd">הוסף ללוח</button>
+                <div hidden>
+                    <input type="text" id="newMatchName">
+                    <div id="ds_new"><select id="dsd_new"><option value="" disabled selected hidden>יום</option></select><select id="dsm_new"><option value="" disabled selected hidden>חודש</option></select><select id="dsy_new"><option value="" disabled selected hidden>שנה</option></select></div>
+                    <select id="newMatchComp"><option value="ליגה">לה ליגה</option><option value="ליגת האלופות">ליגת האלופות</option><option value="גביע המלך">גביע המלך</option><option value="סופר קופה ספרדי">סופר קופה ספרדי</option><option value="סופר קופה אירופי">סופר קופה אירופי</option></select>
                 </div>
             </div>
-            <div class="control-card match-add-card">
-                <div class="form-row-labeled">
-                    <div class="field" style="grid-column:1/-1">
-                        <span class="section-label" style="grid-column:1/-1"><span class="sl-ico">⚽</span> משחק חדש</span>
-                    </div><div class="field">
-                        <label for="newMatchName">קבוצות</label>
-                        <input type="text" id="newMatchName" placeholder="ריאל מדריד - ליברפול">
-                    </div>
-                    <div class="field field-date">
-                        <label>תאריך המשחק</label>
-                        <div class="date-selects" id="ds_new">
-                            <select id="dsd_new"><option value="" disabled selected hidden>יום</option></select>
-                            <select id="dsm_new"><option value="" disabled selected hidden>חודש</option></select>
-                            <select id="dsy_new"><option value="" disabled selected hidden>שנה</option></select>
-                        </div>
-                    </div>
-                    <div class="field field-time">
-                        <label for="newMatchTime">שעת המשחק</label>
-                        <input type="text" id="newMatchTime" value="22:00" placeholder="22:00">
-                    </div>
-                    <div class="field field-comp">
-                        <label for="newMatchComp">מסגרת</label>
-                        <select id="newMatchComp">
-                            <option value="ליגה">לה ליגה</option>
-                            <option value="ליגת האלופות">ליגת האלופות</option>
-                            <option value="גביע המלך">גביע המלך</option>
-                            <option value="סופר קופה ספרדי">סופר קופה ספרדי</option>
-                            <option value="סופר קופה אירופי">סופר קופה אירופי</option>
-                        </select>
-                    </div>
-                </div>
-                <button class="action-submit-btn" onclick="addNewMatch()">+ הוסף משחק ללוח המשחקים</button>
+            <div class="ad-card" data-pane="players" hidden>
+                <h3>שחקנים (<span id="adCount">0</span>)</h3>
+                <div class="ad-add"><input type="text" id="newPlayerName" placeholder="שם שחקן חדש" autocomplete="off"><button type="button" class="ad-go" onclick="addNewPlayer()">הוסף</button></div>
+                <div id="adPlayerList"></div>
             </div>
-            <div class="control-card">
-                <span class="section-label"><span class="sl-ico">💾</span> גיבוי וייצוא</span>
-                <div class="form-group" style="gap:8px">
-                    <button class="action-submit-btn" onclick="exportBackupJSON()">⬇️ גיבוי מלא (JSON)</button>
-                    <button class="action-submit-btn" onclick="exportResultsCSV()">📊 ייצוא לאקסל (CSV)</button>
-                </div>
+            <div class="ad-card" data-pane="backup" hidden>
+                <h3>גיבוי וייצוא</h3>
+                <button type="button" class="ad-file" onclick="exportBackupJSON()"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span><b>גיבוי מלא</b><small>קובץ JSON עם כל הנתונים</small></span></button>
+                <button type="button" class="ad-file" onclick="exportResultsCSV()"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span><b>ייצוא לאקסל</b><small>תוצאות וניחושים, קובץ CSV</small></span></button>
             </div>
         </div>
         </details>
     </div>
     <div class="filter-bar" id="filterBar">
-        <button class="filter-btn active" data-filter="all" onclick="setMatchFilter('all')">הכל</button>
-        <button class="filter-btn" data-filter="upcoming" onclick="setMatchFilter('upcoming')">קרובים</button>
+        <button class="filter-btn" data-filter="all" onclick="setMatchFilter('all')">הכל</button>
+        <button class="filter-btn active" data-filter="upcoming" onclick="setMatchFilter('upcoming')">קרובים</button>
         <button class="filter-btn live-filter" data-filter="live" onclick="setMatchFilter('live')">חיים</button>
         <button class="filter-btn" data-filter="ended" onclick="setMatchFilter('ended')">הסתיימו</button>
         <button class="filter-btn" data-filter="home" onclick="setMatchFilter('home')">🏠 בית</button>
@@ -1457,7 +1442,7 @@ document.addEventListener("DOMContentLoaded",function(){
     let activePlayersList = [], currentMatches = [], currentData = {};
     try { history.scrollRestoration = "manual"; } catch (e) {}
     let hasScrolledToNext = false, targetNextMatchId = "", previousLiveScores = {};
-    let currentFilter = "all";
+    let currentFilter = "upcoming";
     let notifiedEndedMatches = new Set();
     let endedNotifInitialized = false;
 
@@ -2365,7 +2350,7 @@ document.addEventListener("DOMContentLoaded",function(){
         if (!nextMatch) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
         const filtered = getFilteredMatches();
         if (!filtered.find(m => m.id === nextMatch.id)) { setMatchFilter('all'); }
-        setTimeout(() => scrollToMatch(nextMatch.id), 120);
+        setTimeout(() => { scrollToMatch(nextMatch.id); if (window.markNextMatch) window.markNextMatch(nextMatch.id); }, 120);
     }
     window.addEventListener('scroll', updateFloatingBtn);
 
@@ -2498,7 +2483,7 @@ document.addEventListener("DOMContentLoaded",function(){
     function getFilteredMatches() {
         return currentMatches.filter(m => {
             const st = getMatchStatus(m);
-            if (currentFilter === "upcoming") return !st.isLive && !st.isEnded;
+            if (currentFilter === "upcoming") return !st.isEnded; // כולל משחק חי
             if (currentFilter === "live") return st.isLive;
             if (currentFilter === "ended") return st.isEnded;
             if (currentFilter === "home") return getMatchVenue(m) === "בית";
@@ -2793,11 +2778,17 @@ document.addEventListener("DOMContentLoaded",function(){
             if (containerEl) containerEl.innerHTML = "<span>אין משחקים קרובים כרגע</span>";
             if (infoEl) infoEl.innerText = "--/-- | --:--";
             if (timerEl) timerEl.innerHTML = "";
+            if (containerEl) containerEl.dataset.v4 = "";
+            renderWhoGuessed(null);
             targetNextMatchId = ""; return;
         }
         targetNextMatchId = nextMatch.id;
         const nb = predBadgesHTML(nextMatch), parts = String(nextMatch.match).split(" - ");
-        if (containerEl) containerEl.innerHTML = `<div class="nmx-team">${nb.real}<b>${parts[0] || ""}</b></div><span class="nmx-vs">VS</span><div class="nmx-team">${nb.opp}<b>${parts[1] || ""}</b></div>`;
+        const crestBox = (img, n) => `<span class="v4-crest">${img}<em>${String(n || "?").trim().charAt(0)}</em></span>`;
+        const dayKey = currentData[`date_${nextMatch.id}`] !== undefined ? currentData[`date_${nextMatch.id}`] : nextMatch.date;
+        let dayTxt = ""; try { const x = new Date(`${dayKey}T12:00`); dayTxt = `${x.toLocaleDateString("he-IL", { weekday: "long" })}<br>${x.toLocaleDateString("he-IL", { day: "numeric", month: "long" })}`; } catch (e) {}
+        setOnce(containerEl, `<div class="nmx-team">${crestBox(nb.real || `<img class="pred-badge" src="${crestFor("real madrid")}" alt="" onerror="this.style.display='none'">`, parts[0])}<b>${parts[0] || ""}</b></div><div class="v4-mid"><strong>${nextMatch.timeStr}</strong><span>${dayTxt}</span></div><div class="nmx-team">${crestBox(nb.opp, parts[1])}<b>${parts[1] || ""}</b></div>`);
+        renderWhoGuessed(nextMatch.calculatedTime > now ? nextMatch : null);
         const compEl = document.getElementById("hnmComp"); if (compEl) compEl.innerHTML = getCompBadge(nextMatch.comp);
         const dStr = currentData[`date_${nextMatch.id}`] !== undefined ? currentData[`date_${nextMatch.id}`] : nextMatch.date;
         let wd = ""; try { wd = new Date(`${dStr}T12:00`).toLocaleDateString("he-IL", { weekday: "long" }); } catch (e) {}
@@ -2817,7 +2808,22 @@ document.addEventListener("DOMContentLoaded",function(){
         const seg = (v, l) => `<div class="nmx-seg"><b>${String(v).padStart(2, '0')}</b><small>${l}</small></div>`;
         if (timerEl) timerEl.innerHTML = seg(days, "ימים") + seg(hours, "שעות") + seg(minutes, "דקות") + seg(seconds, "שניות");
     }
-    function scrollToHeaderTargetMatch() { if (targetNextMatchId) scrollToMatch(targetNextMatchId); }
+    function setOnce(el, html) { if (el && (el.dataset.v4 !== html || !el.querySelector(".v4-mid"))) { el.innerHTML = html; el.dataset.v4 = html; } }
+    /* מי כבר ניחש ומי חסר (בלי לחשוף מה ניחשו) */
+    function renderWhoGuessed(m) {
+        const actions = document.querySelector("#headerNextMatchWidget .nmx-actions");
+        if (!actions) return;
+        let box = document.getElementById("hnmWho");
+        if (!box) { box = document.createElement("div"); box.id = "hnmWho"; actions.parentNode.insertBefore(box, actions); }
+        if (!m || !activePlayersList.length) { box.hidden = true; return; }
+        const done = [], missing = [];
+        activePlayersList.forEach(p => (normalizeScoreStr(currentData[`pred_${m.id}_${p}`]) ? done : missing).push(p));
+        const av = (p, no) => `<span class="v4-av${no ? " no" : ""}" title="${lineupEsc(p)}"${no ? "" : ` style="background:${AV_COLORS[activePlayersList.indexOf(p) % AV_COLORS.length]}"`}>${lineupEsc(p.charAt(0))}</span>`;
+        const html = `<div class="v4-who-t"><b>${missing.length ? `${done.length} מתוך ${activePlayersList.length} ניחשו` : "כולם ניחשו"}</b>${missing.length ? `<small>חסרים: ${missing.map(lineupEsc).join(", ")}</small>` : ""}</div><div class="v4-avs">${done.map(p => av(p)).join("")}${missing.map(p => av(p, 1)).join("")}</div>`;
+        box.hidden = false;
+        if (box.dataset.v4 !== html) { box.innerHTML = html; box.dataset.v4 = html; }
+    }
+    function scrollToHeaderTargetMatch() { if (targetNextMatchId) { scrollToMatch(targetNextMatchId); if (window.markNextMatch) window.markNextMatch(targetNextMatchId); } }
     function scrollToMatch(matchId) {
         if (!matchId) return;
         if (window.innerWidth >= 1024) {
@@ -2995,17 +3001,26 @@ document.addEventListener("DOMContentLoaded",function(){
     }
     let statsOpen = true;
     function toggleStats() { statsOpen = !statsOpen; renderUI(); }
+    let statsLegendOpen = false;
     function statsHTML() {
         const rows = seasonStats();
         if (!rows.length) return "";
-        const leader = rows[0] && rows[0].total > 0 ? rows[0].p : "";
-        const formDots = f => f.map(v => `<i class="st-dot ${v === 3 ? 'st-3' : v === 1 ? 'st-1' : 'st-0'}" title="${v} נק׳"></i>`).join("");
-        return `<div class="stats-card">
-            <button class="stats-toggle" onclick="toggleStats()">📊 טבלת עונה וסטטיסטיקות ${statsOpen ? "▲" : "▼"}</button>
-            ${statsOpen ? `<div class="stats-scroll"><table class="stats-table"><thead><tr><th>#</th><th>מנחש</th><th>נק׳</th><th>🎯 מדויק</th><th>↗ כיוון</th><th>% הצלחה</th><th>כושר</th></tr></thead><tbody>
-            ${rows.map((r, i) => `<tr><td class="st-rank">${i + 1}</td><td class="st-name">${r.p}${r.p === leader ? " 👑" : ""}<div class="st-badges">${r.badges.map(b => `<span title="${b[1]}">${b[0]}</span>`).join("")}</div></td><td class="st-pts">${r.total}</td><td>${r.exact}</td><td>${r.dir}</td><td><div class="st-bar"><span style="width:${r.acc}%"></span></div>${r.acc}%<div class="st-sub">${r.exact + r.dir}/${r.games} · ניחש ${r.played}</div></td><td class="st-form">${formDots(r.form)}</td></tr>`).join("")}
-            </tbody></table></div>
-            <div class="stats-legend">ניקוד: 3 נק׳ על תוצאה מדויקת · 1 נק׳ על כיוון נכון (ניצחון / תיקו / הפסד). % הצלחה = משחקים שבהם קיבל נקודות מתוך כל המשחקים שהסתיימו (משחק בלי ניחוש נחשב פספוס). כושר = 5 המשחקים האחרונים. תגים: 🎯 צלף · 📈 עקבי · 🔥 מלך הקלאסיקו · 🧱 לא מפספס · 💎 נביא</div>` : ""}
+        const leader = rows[0].total > 0 ? rows[0].total : -1;
+        const games = rows[0].games;
+        const form = f => Array.from({ length: 5 }, (_, i) => { const v = f[i - (5 - f.length)]; return v === undefined ? "<i class='lg-f none'></i>" : `<i class="lg-f f${v}" title="${v} נק׳">${v}</i>`; }).join("");
+        return `<div class="stats-card lg">
+            <div class="lg-top"><h3>טבלת העונה</h3><span>${games === 1 ? "אחרי משחק אחד" : games ? "אחרי " + games + " משחקים" : "העונה עוד לא התחילה"}</span></div>
+            <div class="lg-row lg-head"><span>#</span><span>מנחש</span><span class="lg-formc">5 אחרונים</span><span class="lg-n">מדויק</span><span class="lg-n">כיוון</span><span class="lg-n lg-accc">הצלחה</span><span class="lg-n">נק׳</span></div>
+            ${rows.map((r, i) => `<div class="lg-row${r.total === leader ? " lead" : ""}">
+                <span class="lg-rank">${rows.findIndex(x => x.total === r.total && x.exact === r.exact) + 1}</span>
+                <span class="lg-who"><b>${r.p}</b>${r.badges.length ? `<span class="lg-tags">${r.badges.map(b => `<em title="${b[1]}">${b[1].split(" — ")[0]}</em>`).join("")}</span>` : ""}</span>
+                <span class="lg-formc">${form(r.form)}</span>
+                <span class="lg-n">${r.exact}</span><span class="lg-n">${r.dir}</span>
+                <span class="lg-n lg-accc">${r.acc}%</span>
+                <span class="lg-n lg-pts">${r.total}</span>
+            </div>`).join("")}
+            <details class="lg-help"${statsLegendOpen ? " open" : ""} ontoggle="statsLegendOpen=this.open"><summary>איך מחושב הניקוד</summary>
+            <p>3 נק׳ על תוצאה מדויקת, 1 נק׳ על כיוון נכון (ניצחון, תיקו או הפסד). הצלחה: משחקים שבהם נצברו נקודות מתוך כל המשחקים שהסתיימו, ומשחק בלי ניחוש נחשב פספוס.</p></details>
         </div>`;
     }
     function addNewPlayer() {
@@ -3031,7 +3046,8 @@ document.addEventListener("DOMContentLoaded",function(){
         const matchTime = timeInput.value.trim() || "22:00", comp = compSelect.value;
         if (!rawMatchName || !matchDate) { alert("נא למלא את שם המשחק ואת התאריך!"); return; }
         const newId = "user_m_" + Date.now();
-        currentMatches.push({ id: newId, match: rawMatchName, date: matchDate, time: matchTime, comp: comp, isClasico: rawMatchName.includes("ברצלונה"), isUserCreated: true, venueType: "בית" });
+        const venue = window.newVenue || "בית";
+        currentMatches.push({ id: newId, match: rawMatchName, date: matchDate, time: matchTime, comp: comp, isClasico: rawMatchName.includes("ברצלונה"), isUserCreated: true, venueType: venue });
         sortMatches();
         nameInput.value = ""; daySel.value = ""; monSel.value = ""; yrSel.value = ""; timeInput.value = "22:00";
         saveToCloud();
@@ -3148,6 +3164,19 @@ document.addEventListener("DOMContentLoaded",function(){
             });
         });
     }, 2000);
+    const CUP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.500 3.400 4.800M17 6h3c0 3-1.500 4.500-3.400 4.800M12 15v4M8 20.500h8"/></svg>';
+    const AV_COLORS = ["#f1cd6e", "#78beff", "#5ee0ae", "#ba9fff", "#ff8c82", "#ff8fbe", "#ffb05c", "#7fe3e0"];
+    function avatarHTML(p, size) { const i = Math.max(0, activePlayersList.indexOf(p)); return `<span class="av${size ? " " + size : ""}" style="--av:${AV_COLORS[i % AV_COLORS.length]}" aria-hidden="true">${String(p).trim().charAt(0)}</span>`; }
+    function renderAdminPlayers() {
+        const box = document.getElementById("adPlayerList"); if (!box) return;
+        const count = document.getElementById("adCount"); if (count) count.textContent = activePlayersList.length;
+        setHTML(box, activePlayersList.map(p => `<div class="ad-pl">${avatarHTML(p)}<b>${p}</b><button type="button" aria-label="הסרת ${p}" title="הסר" onclick="removePlayer('${p}')"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div>`).join(""));
+    }
+    /* "מי צדק?" לעריכה ידנית — סגור עד שלוחצים */
+    const openWinners = new Set();
+    function winnersMore(id, buttons, manual) {
+        return `<details class="v8-more" ${openWinners.has(id) ? "open" : ""} ontoggle="this.open?openWinners.add('${id}'):openWinners.delete('${id}')"><summary>⋯ מי צדק?${manual ? " · ידני" : ""}</summary><div class="winners-box">${buttons}</div></details>`;
+    }
     function renderUI() {
         syncAutoWinners();
         const resultsUnlocked = isResultUnlocked();
@@ -3155,25 +3184,29 @@ document.addEventListener("DOMContentLoaded",function(){
         if (topBar) setHTML(topBar, `<button class="results-lock-btn ${resultsUnlocked ? 'unlocked' : ''}" onclick="toggleResultLock()">${resultsUnlocked ? "🔓 תוצאות סופיות גלויות — לחץ לנעילה" : "🔒 עמודת התוצאה הסופית נעולה — לחץ לפתיחה"}</button>`);
         const scores = computeScores();
         const ranked = [...activePlayersList].sort((a, b) => scores[b] - scores[a]);
-        const medals = ["🥇", "🥈", "🥉"];
-        const badgeMap = {}; seasonStats().forEach(r => badgeMap[r.p] = r.badges.map(b => b[0]).join(""));
-        const top = scores[ranked[0]] || 1;
-        const bdg = p => badgeMap[p] ? `<small class="lb-badges">${badgeMap[p]}</small>` : "";
-        const rm = p => `<button class="remove-btn lb-rm" title="הסר" onclick="removePlayer('${p}')">×</button>`;
-        const pod = [1, 0, 2].filter(i => ranked[i]).map(i => { const p = ranked[i]; return `
-            <div class="lb-pod lb-pod-${i + 1}">${rm(p)}
-                <div class="lb-medal">${medals[i]}</div>
-                <div class="lb-pname">${p}</div>${bdg(p)}
-                <div class="lb-step"><b>${scores[p]}</b><span>נק׳</span></div>
-            </div>`; }).join("");
-        const rest = ranked.slice(3).map((p, j) => `
-            <div class="lb-row">${rm(p)}
-                <span class="lb-num">${j + 4}</span>
-                <span class="lb-rname">${p}${bdg(p)}</span>
-                <span class="lb-bar"><i style="width:${Math.max(4, Math.round(scores[p] / top * 100))}%"></i></span>
-                <span class="lb-pts">${scores[p]}</span>
+        const exactOf = {}; seasonStats().forEach(r => exactOf[r.p] = r.exact);
+        ranked.sort((a, b) => scores[b] - scores[a] || (exactOf[b] || 0) - (exactOf[a] || 0));
+        const doneMatches = currentMatches.filter(m => m && normalizeScoreStr(currentData[`actual_${m.id}`]) && getMatchStatus(m).isEnded);
+        const lastDone = doneMatches.slice().sort((a, b) => matchKickoff(a) - matchKickoff(b)).pop();
+        const exactBefore = {}; activePlayersList.forEach(p => exactBefore[p] = (exactOf[p] || 0) - (lastDone && pointsFor(lastDone, p) >= 3 ? 1 : 0));
+        const placeIn = (table, p, ex) => 1 + [...activePlayersList].sort((a, b) => table[b] - table[a] || (ex[b] || 0) - (ex[a] || 0)).indexOf(p);
+        const before = {}; activePlayersList.forEach(p => before[p] = scores[p] - (lastDone ? pointsFor(lastDone, p) : 0));
+        const moveMark = p => { if (doneMatches.length < 2) return ""; const d = placeIn(before, p, exactBefore) - placeIn(scores, p, exactOf); return d > 0 ? `<i class="rk-up">▲${d}</i>` : d < 0 ? `<i class="rk-down">▼${-d}</i>` : "<i>–</i>"; };
+        const top = scores[ranked[0]] || 0;
+        const started = top > 0;
+        const lead = ranked[0];
+        const tied = ranked.slice(1).filter(p => scores[p] === top);
+        const note = tied.length ? ((exactOf[lead] || 0) > (exactOf[tied[0]] || 0) ? "שוויון בנקודות, ראשון בזכות יותר פגיעות מדויקות" : "שוויון בנקודות עם " + tied.join(", ")) : ranked[1] ? "מוביל ב־" + (top - scores[ranked[1]]) + " נק׳" : "";
+        const hero = started ? `<div class="rk-hero"><span class="rk-num">1</span>${avatarHTML(lead, "big")}<div class="rk-hero-t"><small>${CUP_SVG} מוביל את הטבלה</small><b>${lead}</b><span>${note}</span></div><div class="rk-hero-p"><b>${top}</b><span>נק׳</span></div></div>` : "";
+        const rows = ranked.slice(started ? 1 : 0).map(p => `<div class="rk-row">
+                <span class="rk-num">${placeIn(scores, p, exactOf)}</span>${avatarHTML(p)}<b>${p}</b>
+                <span class="rk-move">${moveMark(p)}</span>
+                <span class="rk-gap">${!started ? "" : scores[p] === top ? "שוויון" : "פער " + (top - scores[p])}</span>
+                <span class="rk-pts">${scores[p]}</span>
             </div>`).join("");
-        setHTML(document.getElementById("playersBar"), activePlayersList.length ? `<div class="scoreboard-title">🏆 דירוג מנחשים</div><div class="lb-wrap"><div class="lb-podium">${pod}</div>${rest ? `<div class="lb-list">${rest}</div>` : ""}</div>` : "");
+        const n = doneMatches.length;
+        setHTML(document.getElementById("playersBar"), activePlayersList.length ? `<div class="rk-top"><h3>דירוג מנחשים</h3><span>${n === 1 ? "אחרי משחק אחד" : n ? "אחרי " + n + " משחקים" : "העונה עוד לא התחילה"}</span></div>${hero}${rows}` : `<div class="empty-state">אין עדיין שחקנים. מוסיפים בלשונית ניהול.</div>`);
+        renderAdminPlayers();
         const statsEl = document.getElementById("statsSection"); if (statsEl) setHTML(statsEl, statsHTML());
         renderPlayerRatings();
         const filteredMatches = getFilteredMatches();
@@ -3207,47 +3240,37 @@ document.addEventListener("DOMContentLoaded",function(){
                 const isChecked = savedWinners.includes(player);
                 return `<button class="winner-btn ${isChecked ? 'active' : ''}" ${winnersDisabled} onclick="onWinnerToggle('${m.id}', '${player}')">${player}</button>`;
             }).join("");
-            const pb = predBadgesHTML(m);
             const mcAuto = getAutoDateTime(m);
+            const teams = (splitMatchTeams(m) || [m.match, ""]).map(n => String(n).replace(/\s*\([HA]\)\s*$/i, ""));
+            const badges = matchBadges(m);
+            const pb = predBadgesHTML(m);
+            const crest = (src, name) => `<span class="v8-crest">${src ? `<img src="${src}" alt="" onerror="this.remove()">` : ""}<em>${String(name || "?").charAt(0)}</em></span>`;
             const predictionsMobileHTML = activePlayersList.map(player => {
                 const savedPred = currentData[`pred_${m.id}_${player}`] || "";
-                const pc = ptsClass(m, player); return `<div class="pred-box-mini ${pc[0]}">${pc[1]}<span class="pbm-name">${player}</span><span class="pred-cell">${pb.real}<input type="text" inputmode="tel" autocomplete="off" class="score-in" value="${savedPred}" placeholder="-" ${disabledAttr} onchange="onInputSave('pred_${m.id}_${player}', this.value)">${pb.opp}</span></div>`;
+                const pc = ptsClass(m, player);
+                return `<label class="pred-box-mini ${pc[0]}">${avatarHTML(player)}<span class="pbm-name">${player}</span><span class="pred-cell">${pb.real}<input type="text" inputmode="tel" autocomplete="off" class="score-in" aria-label="ניחוש של ${player}" value="${savedPred}" placeholder="${disabledAttr ? "–" : "ניחוש +"}" ${disabledAttr} onchange="onInputSave('pred_${m.id}_${player}', this.value)">${pb.opp}</span>${pc[1]}</label>`;
             }).join("");
             let badgeClass = "countdown-badge";
             if (st.isLive) badgeClass += " live"; else if (st.isEnded) badgeClass += " ended";
             return `
-                <div class="match-mobile-card ${m.isClasico ? 'clasico-card' : ''}" id="card_mobile_${m.id}">
-                    <div class="match-card-header">
-                        <div class="match-card-title">${deleteBtnHTML}${lockBtnHTML}${m.isClasico ? '🔥 ' : ''}${matchNameLineHTML(m)}</div>
-                        <div>${getCompBadge(m.comp)}</div>
-                    </div>
-                    <div class="mcx">
-                        <div class="mcx-dt">
-                            <div class="mcx-day">${mcWeekday(savedDate)}</div>
-                            <div class="mcx-date">${formatDateDisplay(mcAuto && mcAuto.date ? mcAuto.date : savedDate)}</div>
-                            <div class="mcx-time">${mcAuto && mcAuto.time ? mcAuto.time : savedTime}</div>
-                            ${mcAuto ? '<div class="mcx-auto">● מתעדכן אוטומטית</div>' : ''}
+                <div class="match-mobile-card v8c ${m.isClasico ? 'clasico-card' : ''}" id="card_mobile_${m.id}">
+                    <div class="v8-head">${deleteBtnHTML}${lockBtnHTML}${getCompBadge(m.comp)}
+                        <div class="venue-toggle-group mini">
+                            <button type="button" class="venue-btn ${isHome ? 'active-h' : ''}" onclick="setVenueType('${m.id}', 'בית')">H</button>
+                            <button type="button" class="venue-btn ${!isHome ? 'active-a' : ''}" onclick="setVenueType('${m.id}', 'חוץ')">A</button>
                         </div>
-                        <div class="mcx-res">
-                            <div class="mcx-cap">תוצאה${isManualActual ? ' · ✍️ ידני' : ''}</div>
-                            <span class="pred-cell actual-cell ${resultsUnlocked ? '' : 'readonly'}" ${resultsUnlocked ? '' : 'onclick="toggleResultLock()"'}>${pb.real}<input type="text" inputmode="tel" autocomplete="off" class="score-in actual-in ${isManualActual ? 'manual-actual' : ''}" value="${savedActual}" placeholder="0-0" ${resultsUnlocked ? '' : 'disabled'} onchange="onInputSave('actual_${m.id}', this.value)">${pb.opp}</span>
-                            ${isManualActual && resultsUnlocked ? `<button class="winner-btn" style="margin-top:4px;font-size:0.7rem;" onclick="resetActualToAuto('${m.id}')">↺ חזור לאוטו</button>` : ''}
-                            <span id="src_mobile_${m.id}" class="mcx-src">${sourceNote}</span>
-                        </div>
-                    </div>
-                    <div class="mcx-bar">
                         <span id="cd_mobile_${m.id}" class="${badgeClass}">${st.text}</span>
-                        <span class="api-pill ${apiStatus.cls}" id="api_status_mobile_${m.id}">${apiStatus.label}</span>
-                        <div class="venue-toggle-group mini mcx-venue">
-                            <button type="button" class="venue-btn ${isHome ? 'active-h' : ''}" onclick="setVenueType('${m.id}', 'בית')">בית</button>
-                            <button type="button" class="venue-btn ${!isHome ? 'active-a' : ''}" onclick="setVenueType('${m.id}', 'חוץ')">חוץ</button>
-                        </div>
-                        <button class="lineup-open-btn mcx-lineup" onclick="openLineup('${m.id}')"><svg class="lineup-button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v16M3 9h3v6H3m18-6h-3v6h3" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/></svg><span>הרכבים</span></button>
                     </div>
-                    <div style="font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-muted);">ניחושי שחקנים:</div>
+                    <div class="v8-board">
+                        <div class="v8-team">${crest(badges.real, teams[0])}<b>${teams[0]}</b></div>
+                        <span class="pred-cell actual-cell ${resultsUnlocked ? '' : 'readonly'}" ${resultsUnlocked ? '' : 'onclick="toggleResultLock()"'}><input type="text" inputmode="tel" autocomplete="off" class="score-in actual-in ${isManualActual ? 'manual-actual' : ''}" aria-label="תוצאה" value="${savedActual}" placeholder="–" ${resultsUnlocked ? '' : 'disabled'} onchange="onInputSave('actual_${m.id}', this.value)"></span>
+                        <div class="v8-team">${crest(badges.opp, teams[1])}<b>${teams[1]}</b></div>
+                    </div>
+                    <div class="v8-when">${m.isClasico ? '🔥 ' : ''}${mcWeekday(savedDate)} · ${formatDateDisplay(mcAuto && mcAuto.date ? mcAuto.date : savedDate)} · <b>${mcAuto && mcAuto.time ? mcAuto.time : savedTime}</b></div>
+                    <div class="v8-notes">${isManualActual ? '<span>✍️ תוצאה ידנית</span>' : ''}${isManualActual && resultsUnlocked ? `<button class="winner-btn" onclick="resetActualToAuto('${m.id}')">↺ חזור לאוטו</button>` : ''}<span id="src_mobile_${m.id}" class="mcx-src">${sourceNote}</span><span class="api-pill ${apiStatus.cls}" id="api_status_mobile_${m.id}">${apiStatus.label}</span></div>
                     <div class="match-card-predictions">${predictionsMobileHTML}</div>
-                    <div style="font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-muted);">מי צדק? ${isManualWinners ? '(עריכה ידנית)' : '(מזוהה אוטומטית)'}</div>
-                    <div class="winners-box" style="grid-template-columns: repeat(3, 1fr);">${winnersHTML}${autoWinnersBtnHTML}</div>
+                    <button class="lineup-open-btn mcx-lineup v8-lineup" onclick="openLineup('${m.id}')"><svg class="lineup-button-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M12 4v16M3 9h3v6H3m18-6h-3v6h3" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.6"/></svg><span>הרכבים</span></button>
+                    ${winnersMore(m.id, winnersHTML + autoWinnersBtnHTML, isManualWinners)}
                 </div>`;
             }).join(""));
         }
@@ -3257,8 +3280,9 @@ document.addEventListener("DOMContentLoaded",function(){
             <th class="c-date">תאריך / שעה</th>
             <th class="c-count">ספירה לאחור</th>
             <th class="c-res" title="ריאל מדריד משמאל, היריבה מימין">תוצאה<br><span style="font-size:0.62rem;color:var(--text-muted);font-weight:700;">ריאל - יריבה</span></th>
-            <th class="c-win">מי צדק?</th>
-            ${activePlayersList.map(p => `<th class="player-th">${p}</th>`).join("")}`);
+                <th class="c-win">מי צדק?</th>
+            
+            ${activePlayersList.map(p => `<th class="player-th">${avatarHTML(p)}<b>${p}</b><small>${scores[p]} נק׳</small></th>`).join("")}`);
         const tbody = document.getElementById("tableBody");
         const _rows = [];
         filteredMatches.forEach((m) => {
@@ -3286,7 +3310,7 @@ document.addEventListener("DOMContentLoaded",function(){
             const pb = predBadgesHTML(m);
             const predictionsHTML = activePlayersList.map(player => {
                 const savedPred = currentData[`pred_${m.id}_${player}`] || "";
-                const pc = ptsClass(m, player); return `<td class="c-pred ${pc[0]}"><span class="pred-name">${player}</span>${pc[1]}<span class="pred-cell">${pb.real}<input type="text" inputmode="tel" autocomplete="off" class="score-in" value="${savedPred}" placeholder="·" ${disabledAttr} onchange="onInputSave('pred_${m.id}_${player}', this.value)">${pb.opp}</span></td>`;
+                const pc = ptsClass(m, player); return `<td class="c-pred ${pc[0]}"><span class="pred-name">${player}</span>${pc[1]}<span class="pred-cell">${pb.real}<input type="text" inputmode="tel" autocomplete="off" class="score-in" value="${savedPred}" placeholder="${disabledAttr ? "–" : "+"}" ${disabledAttr} onchange="onInputSave('pred_${m.id}_${player}', this.value)">${pb.opp}</span></td>`;
             }).join("");
             let badgeClass = "countdown-badge";
             if (st.isLive) badgeClass += " live"; else if (st.isEnded) badgeClass += " ended";
@@ -4174,43 +4198,53 @@ document.addEventListener("DOMContentLoaded",function(){
         const teams = [...(updates?.teams || [])].sort((a,b) => Number(canonicalTeam(b.name) === "real madrid") - Number(canonicalTeam(a.name) === "real madrid"));
         /* טוענים מראש את כל המשחקים החדשים כדי שיופיעו באנגלית ועם ציונים */
         matches.forEach(c => { if (!c.entry && !(window.ratingsHeaders || {})[c.m.id] && !matchDetailsStates.has(c.m.id) && window.xaLoadEvents) queueMicrotask(() => window.xaLoadEvents(c.m)); });
-        const options = matches.map(match => {
-            const date = new Date(match.time).toLocaleDateString("he-IL", {timeZone:"Asia/Jerusalem"});
-            return `<option value="${lineupEsc(match.key)}" ${match.key === choice.key ? "selected" : ""}>${lineupEsc(date + " · " + match.m.match)}</option>`;
+        const HE = n => ({ "deportivo a coruna": "דפורטיבו", "real avila": "ריאל אווילה", "osasuna": "אוססונה", "arsenal": "ארסנל", "athletic club": "אתלטיק בילבאו", "atletico madrid": "אתלטיקו מדריד", "real sociedad": "ריאל סוסיאדד", "deportivo alaves": "אלאבס", "psv eindhoven": "פ.ס.וו", "celta vigo": "סלטה ויגו", "valencia": "ולנסיה", "aek athens": "א.א.ק אתונה", "racing de santander": "ראסינג", "barcelona": "ברצלונה", "rb leipzig": "לייפציג", "sevilla": "סביליה", "roma": "רומא", "villarreal": "ויאריאל", "elche": "אלצ'ה", "rayo vallecano": "ראיו ואייקאנו", "inter": "אינטר", "real madrid": "ריאל מדריד", "getafe": "חטאפה", "real betis": "ריאל בטיס", "espanyol": "אספניול", "levante": "לבנטה", "malaga": "מלאגה", "mallorca": "מיורקה" })[String(n).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()] || n;
+        const clean = n => String(n || "").replace(/\s*\([HA]\)\s*$/i, "").trim();
+        const isRM = n => canonicalTeam(n) === "real madrid";
+        const chips = matches.map(c => {
+            const ht = c.entry ? c.entry.header.teams : null;
+            const names = ht ? ht.map(x => x.name) : (splitMatchTeams(c.m) || [c.m.match, ""]).map(clean);
+            const usHome = isRM(names[0]), opp = usHome ? names[1] : names[0];
+            let score = "";
+            if (ht) score = `${usHome ? ht[1].score : ht[0].score} - ${usHome ? ht[0].score : ht[1].score}`;
+            else { const s = String(liveActualFor(c.m) || "").split("-"); score = s.length === 2 ? `${s[1]} - ${s[0]}` : "–"; }
+            const d = new Date(c.time).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric" });
+            return `<button type="button" class="v8m ${c.key === choice.key ? "is-selected" : ""}" data-v8-match="${lineupEsc(c.key)}"><b dir="ltr">${lineupEsc(score)}</b><span>${lineupEsc(HE(clean(opp)))}</span><small>${d}</small></button>`;
         }).join("");
-        const selectedNames = (splitMatchTeams(m) || [m.match]).map(n => String(n).replace(/\s*\([HA]\)\s*$/i, ""));
-        const selectedDate = new Date(choice.time).toLocaleDateString("he-IL", {timeZone:"Asia/Jerusalem"});
-        const teamCards = teams.map((team,i) => {
-            const players = [...team.startXI, ...team.subs].sort((a,b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
-            const rows = list => list.map((p,idx) => {
-                const score = p.rating ? `<span class="ratings-score">${lineupEsc(p.rating)}</span>` : '<span class="ratings-score ratings-unrated">–</span>';
-                const picture = lineupImage(p.photo);
-                return `<button type="button" class="ratings-player" data-rating-match="${lineupEsc(choice.key)}" data-rating-id="${lineupEsc(p.id)}">
-                    ${picture ? `<img src="${picture}" alt="" loading="lazy" onerror="this.hidden=true">` : '<span class="ratings-photo-placeholder"></span>'}
-                    <span class="ratings-player-name">${lineupEsc(p.name)}${playerMetaHTML({...p, rating:""})}</span>${score}
-                </button>`;
-            }).join("");
-            return `<section class="ratings-team ${i===ratingsTeamIndex ? 'is-selected' : ''}">
-                <h3>${lineupImage(team.logo) ? `<img src="${lineupImage(team.logo)}" alt="" onerror="this.hidden=true">` : ""}${lineupEsc(officialName(team.name))}</h3>
-                ${rows(players.slice(0,4))}
-                ${players.length>4 ? `<details class="ratings-more"><summary>יתר השחקנים (${players.length-4})</summary>${rows(players.slice(4))}</details>` : ""}
+        const sorted = teams.map(team => [...team.startXI, ...team.subs].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)));
+        const tone = r => r >= 7.5 ? "hi" : r >= 6.5 ? "mid" : "lo";
+        const face = (p, cls) => { const src = lineupImage(p.photo); return `<span class="v8-face ${cls || ""}"><em>${lineupEsc(String(p.name).split(/\s+/).map(w => w[0]).slice(0, 2).join(""))}</em>${src ? `<img src="${src}" alt="" loading="lazy" onerror="this.remove()">` : ""}</span>`; };
+        const events = p => {
+            const g = Number(p.goals) || 0, a = Number(p.assists) || 0;
+            return (g ? `<i>${g === 1 ? "שער" : g + " שערים"}</i>` : "") + (a ? `<i>${a === 1 ? "בישול" : a + " בישולים"}</i>` : "");
+        };
+        const attrs = p => `data-rating-match="${lineupEsc(choice.key)}" data-rating-id="${lineupEsc(p.id)}"`;
+        const row = (p, i) => { const r = Number(p.rating) || 0; return `<button type="button" class="ratings-player v8p" ${attrs(p)}><span class="v8-n">${i + 1}</span>${face(p)}<span class="v8-nm"><b dir="auto">${lineupEsc(p.name)}</b><span class="v8-line"><span class="v8-track"><u class="${tone(r)}" style="width:${r ? Math.max(4, Math.min(100, (r - 4) / 6 * 100)) : 0}%"></u></span>${events(p)}</span></span><span class="v8-score ${r ? tone(r) : "none"}">${r ? lineupEsc(p.rating) : "–"}</span></button>`; };
+        const teamCards = teams.map((team, i) => {
+            const list = sorted[i], rated = list.filter(p => Number(p.rating));
+            const avg = rated.length ? (rated.reduce((s, p) => s + Number(p.rating), 0) / rated.length).toFixed(1) : "–";
+            return `<section class="ratings-team v8t ${i === ratingsTeamIndex ? "is-selected" : ""}">
+                <header><b>${lineupEsc(HE(officialName(team.name)))}</b><small>ממוצע ${avg}</small></header>
+                ${list.slice(0, 8).map(row).join("")}
+                ${list.length > 8 ? `<details class="ratings-more"><summary>עוד ${list.length - 8} שחקנים</summary>${list.slice(8).map((p, k) => row(p, k + 8)).join("")}</details>` : ""}
             </section>`;
         }).join("");
-        const switches = teams.map((t,i)=>`<button type="button" data-ratings-team="${i}" class="${i===ratingsTeamIndex?'is-selected':''}" aria-pressed="${i===ratingsTeamIndex}">${lineupEsc(officialName(t.name))}</button>`).join("");
-        setHTML(container, `<details class="ratings-panel" ${ratingsPanelOpen ? "open" : ""}>
-            <summary class="ratings-heading"><span class="ratings-heading-icon">★</span><span>ציוני שחקנים</span><small>עונת 26/27</small></summary>
+        const best = sorted.flat().filter(p => Number(p.rating)).sort((a, b) => Number(b.rating) - Number(a.rating))[0];
+        const hero = best ? `<button type="button" class="ratings-player v8-mvp" ${attrs(best)}>${face(best, "big")}<span class="v8-mvp-t"><small>שחקן המשחק</small><b dir="auto">${lineupEsc(best.name)}</b><span>${events(best)}</span></span><strong>${lineupEsc(best.rating)}</strong></button>` : "";
+        const switches = teams.map((t, i) => `<button type="button" data-ratings-team="${i}" class="${i === ratingsTeamIndex ? "is-selected" : ""}" aria-pressed="${i === ratingsTeamIndex}">${lineupEsc(HE(officialName(t.name)))}</button>`).join("");
+        const oldStrip = container.querySelector(".v8-chips"), keepScroll = oldStrip ? oldStrip.scrollLeft : 0;
+        setHTML(container, `<div class="ratings-panel v8r">
+            <div class="v8-top"><b>ציוני שחקנים</b><small>עונת 26/27</small></div>
+            <div class="v8-chips" role="group" aria-label="בחירת משחק">${chips}</div>
             <div class="ratings-content">
-                <div class="ratings-select"><label for="ratingMatchSelect">בחירת משחק</label>
-                    <div class="ratings-match-name" dir="auto">${lineupEsc(selectedNames.join(" – "))}</div>
-                    <div class="ratings-match-date">${lineupEsc(selectedDate)}</div>
-                    <select id="ratingMatchSelect" onchange="changeRatedMatch(this.value)">${options}</select>
-                </div>
+                ${hero}
                 <div class="ratings-team-tabs" role="group" aria-label="בחירת קבוצה">${switches}</div>
                 ${teamCards ? `<div class="ratings-teams">${teamCards}</div>` : ["error","ready"].includes(matchDetailsStates.get(m.id))
                     ? '<p class="ratings-empty">אין כרגע ציונים מהשרת למשחק הזה. <button type="button" class="player-stats-retry" data-ratings-retry>נסו שוב</button></p>'
                     : '<p class="ratings-empty">טוען ציוני שחקנים…</p>'}
             </div>
-        </details>`);
+        </div>`);
+        const strip = container.querySelector(".v8-chips"); if (strip) strip.scrollLeft = keepScroll;
     }
     function shouldRefreshRatedMatch(m, now = Date.now()) {
         const kickoff = matchKickoff(m);
@@ -4234,6 +4268,8 @@ document.addEventListener("DOMContentLoaded",function(){
             if (choice) window.xaLoadEvents?.(choice.m, true);
             return;
         }
+        const chip = event.target.closest("[data-v8-match]");
+        if (chip) { changeRatedMatch(chip.dataset.v8Match); return; }
         const teamButton = event.target.closest("[data-ratings-team]");
         if (teamButton) {
             ratingsTeamIndex = Number(teamButton.dataset.ratingsTeam);
@@ -5042,6 +5078,19 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
   });
   /* --- ראש בראש וכושר --- */
   var insightFor = "", insightOpen = false;
+  var HE_FIX = { "real madrid": "ריאל מדריד", "atletico madrid": "אתלטיקו מדריד", "athletic bilbao": "אתלטיק בילבאו", "rayo vallecano": "ראיו ואייקאנו", "real sociedad": "ריאל סוסיאדד", "real betis": "ריאל בטיס", "celta vigo": "סלטה ויגו" };
+  function heName(n) {
+    var raw = String(n || ""), k = canonicalTeam(raw === "Athletic Club" ? "athletic bilbao" : raw);
+    /* רק התאמה ודאית: שם קבוצה לא מוכר נשאר כמו שהוא */
+    var sure = k && typeof TEAM_ALIASES !== "undefined" && TEAM_ALIASES[k] && normTeam(raw === "Athletic Club" ? "athletic bilbao" : raw).indexOf(normTeam(k).split(" ").pop()) >= 0;
+    return sure ? (HE_FIX[k] || TEAM_ALIASES[k][0]) : raw;
+  }
+  function isReal(id) { return String(id) === "86"; }
+  function crest(id, name, src) {
+    var u = src || (id ? "https://a.espncdn.com/i/teamlogos/soccer/500/" + id + ".png" : "");
+    return "<span class='v4-logo'><em>" + esc(String(heName(name) || "?").charAt(0)) + "</em>" + (u ? "<img alt='' src='" + esc(u) + "' onload='this.previousSibling.remove()' onerror='this.remove()'>" : "") + "</span>";
+  }
+  function sec(title, note) { return "<div class='v4-h'><b>" + title + "</b><span>" + note + "</span></div>"; }
   function formHTML(sum) {
     var rows = realFirst(sum.lastFiveGames || [], function (f) { return String(f.team && f.team.id); }).map(function (f) {
       var dots = (f.events || []).slice(0, 5).reverse().map(function (e) {
@@ -5049,26 +5098,29 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
         return "<span class='bx-dot bx-" + r + "' data-ev='" + esc(e.id) + "'>" + he + "</span>";
       }).join("");
       var logo = (f.team.logos && f.team.logos[0] && f.team.logos[0].href) || f.team.logo || "";
-      return "<div class='bx-form-row'><span class='bx-name'>" + (logo ? "<img src='" + esc(logo) + "' alt=''>" : "") + esc(f.team.displayName) + "</span><span class='bx-dots'>" + dots + "</span></div>";
+      return "<div class='bx-form-row'>" + crest(f.team.id, f.team.displayName, logo) + "<span class='bx-name'>" + esc(heName(f.team.displayName)) + "</span><span class='bx-dots'>" + dots + "</span></div>";
     }).join("");
-    return rows ? "<div class='bx-title'>🔥 כושר ב-5 המשחקים האחרונים<small>נ=ניצחון ת=תיקו ה=הפסד</small></div><div class='bx-form'>" + rows + "</div>" : "";
+    return rows ? sec("כושר אחרון", "לחיצה על ריבוע פותחת את המשחק") + "<div class='v4-form'>" + rows + "</div>" : "";
   }
   function h2hHTML(sum) {
     var ser = (sum.seasonseries || []).find(function (x) { return x.type === "head-to-head"; }) || (sum.seasonseries || [])[0];
     var evs = ((ser && ser.events) || []).filter(function (e) { return e.statusType && e.statusType.completed; }).slice(0, 5);
     if (!evs.length) return "";
-    var w = 0, d = 0, l = 0;
+    var w = 0, d = 0, l = 0, oppName = "";
     var rows = evs.map(function (e) {
-      var c = e.competitors || [], h = c.find(function (x) { return x.homeAway === "home"; }) || c[0], a = c.find(function (x) { return x.homeAway === "away"; }) || c[1];
-      var rm = [h, a].find(function (x) { return String(x.team.id) === "86"; }), op = rm === h ? a : h;
-      var rs = Number(rm && rm.score), os = Number(op && op.score);
-      if (rs > os) w++; else if (rs < os) l++; else d++;
-      var date = new Date(e.date).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" });
-      return "<div class='bx-h2h-row' role='button' tabindex='0' data-open='" + esc(e.id) + "'><span>" + "<img class='tlogo' alt='' src='https://a.espncdn.com/i/teamlogos/soccer/500/" + esc(h.team.id) + ".png' onerror='this.remove()'>" + esc(h.team.displayName) + "</span><b>" + esc(h.score) + " - " + esc(a.score) + "</b><span>" + "<img class='tlogo' alt='' src='https://a.espncdn.com/i/teamlogos/soccer/500/" + esc(a.team.id) + ".png' onerror='this.remove()'>" + esc(a.team.displayName) + "</span><small>" + date + " · לחצו לפרטים</small></div><div></div>";
+      var c = e.competitors || [], rm = c.find(function (x) { return isReal(x.team && x.team.id); }) || c[0] || {}, op = c.find(function (x) { return x !== rm; }) || {};
+      var rs = Number(rm.score), os = Number(op.score), r = rs > os ? "W" : rs < os ? "L" : "D";
+      if (r === "W") w++; else if (r === "L") l++; else d++;
+      oppName = heName(op.team && op.team.displayName);
+      var day = new Date(e.date);
+      var side = function (c) { var t = c.team || {}; return "<span class='v21-t'>" + crest(t.id, t.displayName, (t.logos && t.logos[0] && t.logos[0].href) || t.logo || "") + "<em>" + esc(heName(t.displayName)) + "</em></span>"; };
+      var card = "<span class='v21-res' dir='ltr'>" + side(rm) + "<strong>" + esc(rm.score) + " - " + esc(op.score) + "</strong>" + side(op) + "</span>";
+      return "<div class='v4-m' role='button' tabindex='0' data-open='" + esc(e.id) + "' aria-label='פרטי המשחק'><i class='v4-r bx-" + r + "'>" + { W: "נ", D: "ת", L: "ה" }[r] + "</i>" + card + "<span>" + esc(heName(rm.team && rm.team.displayName)) + "</span><b dir='ltr'>" + esc(op.score) + " - " + esc(rm.score) + "</b><span class='v4-end'>" + esc(oppName) + "</span><small dir='ltr'>" + (day.getMonth() + 1) + "." + String(day.getFullYear()).slice(2) + "</small><u>‹</u></div><div></div>";
     }).join("");
-    return "<div class='bx-h2h'><div class='bx-sub'>" + evs.length + " המפגשים האחרונים</div><div class='bx-h2h-sum'><span><b>" + w + "</b>ניצחונות ריאל</span><span><b>" + d + "</b>תיקו</span><span><b>" + l + "</b>הפסדים</span></div>" + rows + "</div>";
+    var bar = [["W", w], ["D", d], ["L", l]].filter(function (x) { return x[1]; }).map(function (x) { return "<i class='bx-" + x[0] + "' style='flex:" + x[1] + "'></i>"; }).join("");
+    return sec("ראש בראש", evs.length + " מפגשים אחרונים") + "<div class='v4-score'><span><b class='v4-g'>" + w + "</b> ריאל</span><span>" + d + " תיקו</span><span>" + esc(oppName) + " <b class='v4-red'>" + l + "</b></span></div><div class='v4-bar'>" + bar + "</div>" + rows;
   }
-  function tableHTML(sum) {
+  function tableHTML(sum, comp) {
     var g = (((sum.standings || {}).groups || [])[0] || {}).standings; var ent = (g && g.entries) || [];
     if (!ent.length) return "";
     var ids = ((sum.header || {}).competitions || [{}])[0].competitors || [];
@@ -5077,31 +5129,39 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     var idx = ent.map(function (e, i) { return mine.indexOf(String(e.id)) >= 0 ? i : -1; }).filter(function (i) { return i >= 0; });
     var show = {}; idx.forEach(function (i) { [i - 1, i, i + 1].forEach(function (j) { if (j >= 0 && j < ent.length) show[j] = 1; }); });
     [0, 1, 2].forEach(function (j) { if (j < ent.length) show[j] = 1; });
-    var rows = Object.keys(show).map(Number).sort(function (x, y) { return x - y; }).map(function (i) {
-      var e = ent[i], hl = mine.indexOf(String(e.id)) >= 0;
-      return "<div class='bx-tr" + (hl ? " bx-hl" : "") + "'><span>" + (i + 1) + "</span><span class='bx-tn'>" + "<img class='tlogo' alt='' src='https://a.espncdn.com/i/teamlogos/soccer/500/" + esc(e.id) + ".png' onerror='this.remove()'>" + esc(e.team) + "</span><span>" + stat(e, "gamesPlayed") + "</span><span>" + stat(e, "pointDifferential") + "</span><b>" + stat(e, "points") + "</b></div>";
+    var prev = -1, rows = Object.keys(show).map(Number).sort(function (x, y) { return x - y; }).map(function (i) {
+      var e = ent[i], id = String(e.id), hl = mine.indexOf(id) >= 0 ? (isReal(id) ? " v4-us" : " v4-them") : "", gap = i > prev + 1 ? "<div class='v4-gap'>⋮</div>" : "";
+      prev = i;
+      return gap + "<div class='v4-tr" + hl + "'><span>" + (i + 1) + "</span>" + crest(e.id, e.team) + "<span class='v4-tn'>" + esc(heName(e.team)) + "</span><span>" + stat(e, "gamesPlayed") + "</span><span dir='ltr'>" + stat(e, "pointDifferential") + "</span><b>" + stat(e, "points") + "</b></div>";
     }).join("");
-    return "<div class='bx-table'><div class='bx-tr bx-th'><span>#</span><span class='bx-tn'>קבוצה</span><span>מש׳</span><span>הפרש</span><b>נק׳</b></div>" + rows + "</div>";
+    var pts = idx.map(function (i) { return parseInt(stat(ent[i], "points"), 10); });
+    var note = pts.length === 2 && !isNaN(pts[0] + pts[1]) ? "הפער: " + Math.abs(pts[0] - pts[1]) + " נק׳" : "";
+    return sec("טבלת " + esc(comp || "הליגה"), note) + "<div class='v4-tr v4-th'><span>#</span><span></span><span class='v4-tn'>קבוצה</span><span>מש׳</span><span>הפרש</span><b>נק׳</b></div>" + rows;
   }
   function starsHTML(sum) {
-    var teams = realFirst(sum.leaders || [], function (t) { return String(t.team && t.team.id); });
-    var label = { goalsLeaders: "⚽ מלך שערים", assistsLeaders: "🅰️ מלך בישולים" };
-    var out = teams.map(function (t) {
-      var items = (t.leaders || []).filter(function (l) { return label[l.name]; }).map(function (l) {
-        var p = (l.leaders || [])[0]; if (!p) return "";
-        var num = (String(p.shortDisplayValue || "").match(l.name === "goalsLeaders" ? /G:\s*(\d+)/ : /A:\s*(\d+)/) || [])[1] || "";
-        var pa = p.athlete || {}, es = (pa.headshot && pa.headshot.href) || ("https://a.espncdn.com/i/headshots/soccer/players/full/" + pa.id + ".png"), ini = String(pa.displayName || "?").split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
-        return "<div class='bx-star' role='button' tabindex='0' data-pid='" + esc(pa.id) + "' data-team='" + esc(t.team && t.team.id) + "' data-kind='" + (l.name === "goalsLeaders" ? "g" : "a") + "'><div class='bx-ph' data-pn='" + esc(pa.displayName) + "' data-tn='" + esc(t.team && t.team.displayName) + "' data-es='" + esc(es) + "'><em>" + esc(ini) + "</em></div><span><small>" + label[l.name] + "</small>" + esc(p.athlete.displayName) + "</span><b>" + esc(num) + "</b></div>";
-      }).join("");
-      return items ? "<div class='bx-stars-team'><div class='bx-stars-name'><img src='" + esc(t.team.logo) + "' alt=''>" + esc(t.team.displayName) + "</div>" + items + "</div>" : "";
-    }).join("");
-    return out ? "<div class='bx-stars'>" + out + "</div>" : "";
+    var teams = realFirst(sum.leaders || [], function (t) { return String(t.team && t.team.id); }).slice(0, 2);
+    var duel = function (name, title) {
+      var list = teams.map(function (t) {
+        var it = (t.leaders || []).find(function (l) { return l.name === name; }), p = it && (it.leaders || [])[0];
+        if (!p || !p.athlete) return null;
+        var goals = name === "goalsLeaders", pa = p.athlete;
+        var num = (String(p.shortDisplayValue || "").match(goals ? /G:\s*(\d+)/ : /A:\s*(\d+)/) || [])[1] || "";
+        var es = (pa.headshot && pa.headshot.href) || ("https://a.espncdn.com/i/headshots/soccer/players/full/" + pa.id + ".png"), ini = String(pa.displayName || "?").split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join("").toUpperCase();
+        var us = isReal(t.team && t.team.id);
+        return { us: us, n: Number(num) || 0, html: "<div class='bx-star " + (us ? "v4-us" : "v4-them") + "' role='button' tabindex='0' data-pid='" + esc(pa.id) + "' data-team='" + esc(t.team && t.team.id) + "' data-kind='" + (goals ? "g" : "a") + "'><div class='bx-ph' data-pn='" + esc(pa.displayName) + "' data-tn='" + esc(t.team && t.team.displayName) + "' data-es='" + esc(es) + "'><em>" + esc(ini) + "</em></div><span>" + esc(pa.displayName) + "<small>" + esc(heName(t.team && t.team.displayName)) + "</small></span><b>" + esc(num || "–") + "</b></div>" };
+      }).filter(Boolean);
+      if (!list.length) return "";
+      var bar = list.length === 2 && list[0].n + list[1].n ? "<div class='v4-bar'>" + list.map(function (x) { return "<i class='" + (x.us ? "bx-W" : "v4-blue") + "' style='flex:" + x.n + "'></i>"; }).join("") + "</div>" : "";
+      return "<div class='v4-duel'><h4>" + title + "</h4><div class='v4-pair'>" + list.map(function (x) { return x.html; }).join("") + "</div>" + bar + "</div>";
+    };
+    var out = duel("goalsLeaders", "מלך השערים") + duel("assistsLeaders", "מלך הבישולים");
+    return out ? sec("כוכבים", "לחיצה על שחקן מראה באילו משחקים") + out : "";
   }
   var insTab = "h2h";
   /* --- תמונות שחקנים: ESPN -> TheSportsDB -> ויקיפדיה, עם שמירה בזיכרון --- */
   var photoMem = {};
-  function photoStored(n) { try { var v = JSON.parse(localStorage.getItem("bxph_" + n) || "null"); return v && Date.now() - v.at < 14 * 864e5 ? v : null; } catch (e) { return null; } }
-  function photoSave(n, url) { try { localStorage.setItem("bxph_" + n, JSON.stringify({ at: Date.now(), url: url })); } catch (e) {} }
+  function photoStored(n) { try { var v = JSON.parse(localStorage.getItem("bxph2_" + n) || "null"); return v && Date.now() - v.at < 14 * 864e5 ? v : null; } catch (e) { return null; } }
+  function photoSave(n, url) { try { localStorage.setItem("bxph2_" + n, JSON.stringify({ at: Date.now(), url: url })); } catch (e) {} }
   function loads(url) { return new Promise(function (ok) { if (!url) return ok(false); var i = new Image(); i.onload = function () { ok(i.naturalWidth > 20); }; i.onerror = function () { ok(false); }; i.src = url; }); }
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   async function tsdbPhoto(name, team) {
@@ -5120,12 +5180,20 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
       return (j.thumbnail && j.thumbnail.source) || "";
     } catch (e) { return ""; }
   }
+  var fmPool = null;
+  function fmPhoto(name) {
+    try {
+      if (!fmPool) { fmPool = {}; MatchArchive.matches.concat(typeof MatchArchiveExtra !== "undefined" ? MatchArchiveExtra : []).forEach(function (m) { var l = m.content && m.content.lineup; if (!l) return;
+        [l.homeTeam, l.awayTeam].forEach(function (t) { if (t) (t.starters || []).concat(t.subs || []).forEach(function (p) { if (/^\d+$/.test(p.id) && p.name) fmPool[photoKey(p.name)] = "https://images.fotmob.com/image_resources/playerimages/" + p.id + ".png"; }); }); }); }
+      return photoLookup(name, fmPool) || photoLookup(name) || "";
+    } catch (e) { return ""; }
+  }
   function resolvePhoto(name, team, es) {
     if (photoMem[name]) return photoMem[name];
     var st = photoStored(name);
     if (st) return (photoMem[name] = Promise.resolve(st.url));
     return (photoMem[name] = (async function () {
-      var cands = [es, function () { return tsdbPhoto(name, team); }, function () { return wikiPhoto(name); }];
+      var cands = [function () { return fmPhoto(name); }, es, function () { return tsdbPhoto(name, team); }, function () { return wikiPhoto(name); }];
       for (var i = 0; i < cands.length; i++) {
         var u = typeof cands[i] === "function" ? await cands[i]() : cands[i];
         if (u && await loads(u)) { photoSave(name, u); return u; }
@@ -5137,7 +5205,7 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     root.querySelectorAll(".bx-ph[data-pn]").forEach(function (box) {
       resolvePhoto(box.getAttribute("data-pn"), box.getAttribute("data-tn"), box.getAttribute("data-es")).then(function (u) {
         if (!u || !box.isConnected || box.querySelector("img")) return;
-        var im = document.createElement("img"); im.alt = ""; im.src = u; box.appendChild(im); box.classList.add("has");
+        var im = document.createElement("img"); im.alt = ""; im.src = u; im.className = /fotmob/.test(u) ? "ph-fm" : /cutout/i.test(u) ? "ph-cut" : "ph-photo"; box.appendChild(im); box.classList.add("has");
       });
     });
   }
@@ -5150,19 +5218,19 @@ h1{font-size:clamp(1.5rem,4.5vw,2.3rem)!important;letter-spacing:-.5px!important
     var ko = m && matchKickoff(m);
     if (!m || (ko && Date.now() >= ko && !getMatchStatus(m).isEnded)) { slot.innerHTML = ""; insightFor = ""; return; }
     if (insightFor === m.id) return; insightFor = m.id;
-    if (!slot.innerHTML) slot.innerHTML = "<div class='bx-card bx-pre'><div class='bx-title'>🎯 לקראת המשחק<small>טוען נתונים…</small></div></div>";
+    if (!slot.innerHTML) slot.innerHTML = "<div class='v4-card'><div class='v4-title'><b>לקראת המשחק</b><span>טוען נתונים…</span></div></div>";
     try {
       var sum = await summary(m, 6 * 36e5);
       if (insightFor !== m.id) return;
       if (ko && Date.now() >= ko) return;
       if (!sum) { slot.innerHTML = ""; setTimeout(function () { if (insightFor === m.id) insightFor = ""; }, 60000); return; }
-      var tabs = [["h2h", "⚔️ ראש בראש", h2hHTML(sum)], ["form", "🔥 כושר", formHTML(sum)], ["table", "🏆 טבלה", tableHTML(sum)], ["stars", "⭐ כוכבים", starsHTML(sum)]].filter(function (t) { return t[2]; });
+      var tabs = [["h2h", "ראש בראש", h2hHTML(sum)], ["form", "כושר", formHTML(sum)], ["table", "טבלה", tableHTML(sum, m.comp)], ["stars", "כוכבים", starsHTML(sum)]].filter(function (t) { return t[2]; });
       if (!tabs.length) { slot.innerHTML = ""; return; }
       if (!tabs.some(function (t) { return t[0] === insTab; })) insTab = tabs[0][0];
       var draw = function () {
-        slot.innerHTML = "<div class='bx-card bx-pre'><div class='bx-title'>🎯 לקראת המשחק<small>" + esc(m.match) + "</small></div><div class='bx-tabs' role='tablist'>" +
-          tabs.map(function (t) { var sp = t[1].indexOf(" "); return "<button type='button' role='tab' aria-selected='" + (t[0] === insTab) + "' data-bxtab='" + t[0] + "' class='" + (t[0] === insTab ? "on" : "") + "'><i>" + t[1].slice(0, sp) + "</i><span>" + t[1].slice(sp + 1) + "</span></button>"; }).join("") +
-          "</div><div class='bx-pane'>" + tabs.find(function (t) { return t[0] === insTab; })[2] + "</div></div>";
+        slot.innerHTML = "<div class='v4-card'><div class='v4-title'><b>לקראת המשחק</b><span>" + esc(String(m.match).replace(" - ", " · ")) + "</span></div><div class='v4-tabs' role='tablist'>" +
+          tabs.map(function (t) { return "<button type='button' role='tab' aria-selected='" + (t[0] === insTab) + "' data-bxtab='" + t[0] + "' class='" + (t[0] === insTab ? "on" : "") + "'>" + t[1] + "</button>"; }).join("") +
+          "</div><div class='v4-grid v4-n" + tabs.length + "'>" + tabs.map(function (t) { return "<div class='v4-pane v4-p-" + t[0] + (t[0] === insTab ? " on" : "") + "'>" + t[2] + "</div>"; }).join("") + "</div></div>";
         slot.querySelectorAll("[data-bxtab]").forEach(function (btn) { btn.onclick = function () { insTab = btn.getAttribute("data-bxtab"); draw(); }; });
         hydratePhotos(slot);
         bind(slot, m);
@@ -6424,7 +6492,7 @@ const crest=i=>`<img src="https://images.fotmob.com/image_resources/logo/teamlog
 const ico=e=>`<i>${e}</i>`;
 const COUNTRY={br:[flag("br"),"ברזיל"],fr:[flag("fr"),"צרפת"],es:[flag("es"),"ספרד"],ar:[flag("ar"),"ארגנטינה"],de:[flag("de"),"גרמניה"],pt:[flag("pt"),"פורטוגל"]};
 const CLUB={rma:[crest(8633),"ריאל מדריד"],bar:[crest(8634),"ברצלונה"],atm:[crest(9906),"אתלטיקו"],psg:[crest(9847),"פ.ס.ז׳"],mun:[crest(10260),"מנ׳ יונייטד"],mci:[crest(8456),"מנ׳ סיטי"],liv:[crest(8650),"ליברפול"],che:[crest(8455),"צ׳לסי"],ars:[crest(9825),"ארסנל"],juv:[crest(9885),"יובנטוס"],mil:[crest(8564),"מילאן"],int:[crest(8636),"אינטר"],bay:[crest(9823),"באיירן"]};
-const AWARD={ballon:[ico("🏅"),"כדור הזהב"],wc:[ico("🌍"),"מונדיאל"],ucl:[ico("🏆"),"ליגת האלופות"],pl:[ico("🦁"),"פרמייר ליג"]};
+const AWARD={ballon:[ico('<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M9 15l-1 6h8l-1-6"/></svg>'),"כדור הזהב"],wc:[ico('<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M6 9h12M12 3c2.5 3 2.5 9 0 12-2.5-3-2.5-9 0-12M12 15v6M8 21h8"/></svg>'),"מונדיאל"],ucl:[ico('<svg viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.5 4.5 3.4 4.8M17 6h3c0 3-1.5 4.5-3.4 4.8M12 15v4M8 20.5h8"/></svg>'),"ליגת האלופות"],pl:[ico('<svg viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 5-3.200 8-7.500 9.500-4.300-1.500-7.500-4.500-7.500-9.500V6z"/></svg>'),"פרמייר ליג"]};
 const CATS={...COUNTRY,...CLUB,...AWARD};
 const OTHER={hr:"קרואטי",en:"אנגלי",se:"שוודי",uy:"אורוגוואי",be:"בלגי",it:"איטלקי",eg:"מצרי",pl_:"פולני",nl:"הולנדי",no:"נורבגי",wal:"וולשי"};
 const label=t=>CATS[t]?(COUNTRY[t]?"נבחרת: ":CLUB[t]?"שיחק ב: ":"")+CATS[t][1]:OTHER[t];
@@ -6471,7 +6539,7 @@ function bingoStart(){
  const{cats,deck}=makeBoard(),done=new Map();let i=0,wild=true,miss=0,msg="",end=0,endFor=-1;
  const draw=()=>{
   const p=deck[i],win=done.size===16,over=win||!p||miss>=3;
-  view(`<div class="g-card"><b>${win?"בינגו! 🎉":miss>=3?"3 טעויות, נפסלתם":!p?"נגמרו השחקנים":`<img id="gFace" alt="" hidden><bdi>${esc(p.en)}</bdi>`}</b><small>${over?done.size+" מתוך 16 · שיא "+best("gBingo4",done.size):done.size+"/16 · נשארו "+(deck.length-i)+" שחקנים · "+miss+"/3 טעויות"}</small></div><div class="g-msg" role="status">${msg}</div><div class="g-bingo">${cats.map(c=>`<button data-c="${c}" class="${done.has(c)?"on":""}">${CATS[c][0]}<span>${CATS[c][1]}</span>${done.has(c)?`<small>${esc(done.get(c))}</small>`:""}</button>`).join("")}</div><div class="g-two">${over?`<button id="gNew">לוח חדש</button>`:`<button id="gSkip">דלג</button><button id="gWild" ${wild?"":"disabled"}>ג׳וקר</button>`}</div>`);
+  view(`<div class="bn-hearts" aria-label="${miss} מתוך 3 טעויות">${[0,1,2].map(k=>`<i class="${k<3-miss?"on":""}"><svg viewBox="0 0 24 24"><path d="M12 20s-8-4.800-8-11a4.500 4.500 0 018-2.500A4.500 4.500 0 0120 9c0 6.200-8 11-8 11z"/></svg></i>`).join("")}</div><div class="g-card">${over?"":`<em>לאן הוא שייך?</em>`}<b>${win?"בינגו! 🎉":miss>=3?"3 טעויות, נפסלתם":!p?"נגמרו השחקנים":`<img id="gFace" alt="" hidden><bdi>${esc(p.en)}</bdi>`}</b><span class="bn-prog"><i style="width:${done.size/16*100}%"></i></span><small><span>${done.size} מתוך 16</span><span>${over?"שיא "+best("gBingo4",done.size):"נשארו "+(deck.length-i)+" שחקנים"}</span></small></div><div class="g-msg" role="status">${msg}</div><div class="g-bingo">${cats.map(c=>`<button data-c="${c}" class="${done.has(c)?"on":""}">${done.has(c)?`<i class="bn-v"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i><small>${esc(done.get(c))}</small>`:CATS[c][0]}<span>${CATS[c][1]}</span></button>`).join("")}</div><div class="g-two">${over?`<button id="gNew">לוח חדש</button>`:`<button id="gSkip">דלג</button><button id="gWild" ${wild?"":"disabled"}>ג׳וקר${wild?" · 1":""}</button>`}</div>`);
   if(!over)wikiPhoto(p);
   clearInterval(tick);
   if(!over){
@@ -6574,11 +6642,16 @@ function party(){
  for(let i=0;i<30;i++){const e=document.createElement("i");e.className="g-fall";e.textContent=["⚽","🏆","✨","⭐"][i%4];e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()*.6+"s";document.body.append(e);setTimeout(()=>e.remove(),2800)}
 }
 function age(score=0){
- const all=STARS.map((p,i)=>({n:p.n,y:yearOf(i)})),a=mix(all)[0],b=mix(all.filter(p=>p.y!==a.y))[0];
- view(`<div class="g-big">מי צעיר יותר?</div><p>רצף: ${score} · שיא ${best("gAge",score)}</p><div class="g-two">${[a,b].map((p,k)=>`<button data-a="${k}">${esc(p.n)}</button>`).join("")}</div><div id="gMsg" role="status"></div>`);
- root.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{
+ const all=STARS.map((p,i)=>({n:p.n,y:yearOf(i),p})),a=mix(all)[0],b=mix(all.filter(p=>p.y!==a.y))[0];
+ const rec=best("gAge",score),len=Math.min(10,Math.max(5,rec));
+ view(`<div class="g-big">מי צעיר יותר?</div><div class="ag-dots">${Array.from({length:len},(_,i)=>`<i class="${i<score?"on":""}"></i>`).join("")}</div><p class="ag-sub">${score&&rec>score?`רצף ${score}, עוד ${rec-score} לשיא`:`רצף ${score} · שיא ${rec}`}</p><div class="g-two ag">${[a,b].map((p,k)=>`<button data-a="${k}"><span class="ag-ph"><u>${esc(p.n.charAt(0))}</u><img alt="" hidden></span><b>${esc(p.n)}</b><small>לחצו לבחירה</small></button>`).join("")}<span class="ag-vs" aria-hidden="true">VS</span></div><div id="gMsg" role="status"></div>`);
+ const cards=[...root.querySelectorAll("[data-a]")];
+ cards.forEach((x,k)=>{const s=(k?b:a).p,el=x.querySelector("img");
+  const set=u=>{if(u&&el.isConnected){el.onload=()=>{el.hidden=false};el.src=u}};
+  if(s.photo)set(s.photo);else fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(s.wiki)).then(r=>r.json()).then(j=>set(s.photo=j.thumbnail&&j.thumbnail.source)).catch(()=>{})});
+ cards.forEach(x=>x.onclick=()=>{
   const ok=(+x.dataset.a?b.y>a.y:a.y>b.y),n=ok?score+1:0;best("gAge",n);
-  root.querySelectorAll("[data-a]").forEach((q,k)=>{q.disabled=true;q.textContent+=" · "+(k?b:a).y});x.classList.add(ok?"on":"bad");
+  cards.forEach((q,k)=>{q.disabled=true;q.querySelector("small").textContent="יליד "+(k?b:a).y});x.classList.add(ok?"on":"bad");
   $("#gMsg").innerHTML=`<p>${ok?"נכון!":"טעות, הרצף התאפס"}</p><button id="gNext">לשאלה הבאה</button>`;$("#gNext").onclick=()=>age(n);
  });
 }
@@ -6611,7 +6684,8 @@ function whoAmI(daily){
  const cell=(ok,h)=>`<i class="${ok?"ok":""}">${h}</i>`;
  const draw=msg=>{
   const won=tries.includes(a),over=won||tries.length>=8;if(won)best("gWhoPts",9-tries.length);
-  view(`<div class="g-big">${over?(won?"נכון! ":"התשובה: ")+esc(a.n):"ניחוש "+(tries.length+1)+" מתוך 8"}</div>${over?(daily===true?`<button id="gShare">📋 העתק תוצאה לחברים</button>`:`<button id="gAgain">שחקן חדש</button>`):`<input id="gIn" placeholder="הקלידו שם שחקן" autocomplete="off"> <button id="gGo">נחש</button>`}<p>${msg||"ירוק פירושו התאמה. החץ מראה לאן לחפש את שנת הלידה."}</p>${[...tries].reverse().map(p=>{const shared=p.t.filter(t=>(CLUB[t]||AWARD[t])&&a.t.includes(t)).map(t=>CATS[t][1]);return`<div class="g-row"><b>${esc(p.n)}</b>${cell(nat(p)===nat(a),nat(p))}${cell(p.pos===a.pos,p.pos)}${cell(p.year===a.year,p.year+(p.year<a.year?" ↑":p.year>a.year?" ↓":""))}${cell(shared.length,shared.join(", ")||"אין קבוצה או תואר משותף")}</div>`}).join("")}`);
+  const lab=(ok,k,v,wide)=>`<i class="${ok?"ok":""}${wide?" wide":""}"><em>${k}</em>${v}</i>`;
+  view(`<div class="wa-bar">${Array.from({length:8},(_,i)=>`<i class="${i<tries.length?(won&&i===tries.length-1?"win":"used"):i===tries.length&&!over?"now":""}"></i>`).join("")}</div><div class="wa-card"><span class="wa-q">${over?esc(a.n.charAt(0)):"?"}</span><div class="g-big">${over?(won?"נכון! ":"התשובה: ")+esc(a.n):"ניחוש "+(tries.length+1)+" מתוך 8"}</div>${over?"":`<small class="wa-pts">${8-tries.length} נק׳ אפשריות</small>`}${over?(daily===true?`<button id="gShare">העתק תוצאה לחברים</button>`:`<button id="gAgain">שחקן חדש</button>`):`<div class="wa-in"><input id="gIn" placeholder="שם שחקן" autocomplete="off"><button id="gGo">נחש</button></div>`}${msg?`<p>${msg}</p>`:""}</div>${[...tries].reverse().map(p=>{const shared=p.t.filter(t=>(CLUB[t]||AWARD[t])&&a.t.includes(t)).map(t=>CATS[t][1]);return`<div class="g-row"><b>${esc(p.n)}</b>${lab(nat(p)===nat(a),"לאום",nat(p))}${lab(p.pos===a.pos,"עמדה",p.pos)}${lab(p.year===a.year,"שנת לידה",p.year+(p.year<a.year?" ↑":p.year>a.year?" ↓":""))}${lab(shared.length,"במשותף",shared.join(", ")||"אין קבוצה או תואר",true)}</div>`}).join("")}<p class="wa-help">ירוק פירושו התאמה. החץ מראה לאן לחפש את שנת הלידה.</p>`);
   if(over){
    if(daily!==true){$("#gAgain").onclick=()=>whoAmI();return}
    $("#gShare").onclick=e=>{const g=tries.map(p=>[nat(p)===nat(a),p.pos===a.pos,p.year===a.year,p===a].map(ok=>ok?"🟩":"⬛").join("")).join("\n");navigator.clipboard?.writeText(`האתגר היומי ${day}: ${won?tries.length:"X"}/8\n${g}`).then(()=>e.target.textContent="הועתק ✅",()=>e.target.textContent="ההעתקה נכשלה")};return}
@@ -6619,16 +6693,18 @@ function whoAmI(daily){
   $("#gGo").onclick=go;$("#gIn").onkeydown=e=>e.key==="Enter"&&go();
  };draw();
 }
+const GI={"day": "<rect class='f' x='3' y='5' width='18' height='16' rx='4'/><path d='M3 10h18M8 3v4M16 3v4'/><path class='s' d='M12 12.2l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z'/>", "xi": "<path class='f' d='M8 3L3 6.5l2 4.5 2-1V21h10V10l2 1 2-4.5L16 3c-.8 1.6-2.2 2.4-4 2.4S8.8 4.6 8 3z'/><path d='M8 3L3 6.5l2 4.5 2-1V21h10V10l2 1 2-4.5L16 3c-.8 1.6-2.2 2.4-4 2.4S8.8 4.6 8 3z'/><path d='M10.5 12.5L12.5 11v6'/><path d='M14.5 11v6'/>", "bingo": "<rect class='s' x='3.0' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='9.4' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='15.8' y='3.0' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='3.0' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='s' x='9.4' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='15.8' y='9.4' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='3.0' y='15.8' width='5.2' height='5.2' rx='1.4'/><rect class='f' x='9.4' y='15.8' width='5.2' height='5.2' rx='1.4'/><rect class='s' x='15.8' y='15.8' width='5.2' height='5.2' rx='1.4'/>", "xo": "<path d='M3.5 8l6 8M9.5 8l-6 8'/><circle class='f' cx='16.8' cy='12' r='4.2'/><circle cx='16.8' cy='12' r='4.2'/>", "photo": "<path d='M3 8V5a2 2 0 012-2h3M16 3h3a2 2 0 012 2v3M21 16v3a2 2 0 01-2 2h-3M8 21H5a2 2 0 01-2-2v-3'/><circle class='f' cx='12' cy='10' r='3.4'/><circle cx='12' cy='10' r='3.4'/><path class='f' d='M6.5 18c1-3 3-4 5.5-4s4.500 1 5.500 4z'/><path d='M6.500 18c1-3 3-4 5.500-4s4.500 1 5.500 4'/>", "clue": "<path class='f' d='M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0012 3z'/><path d='M12 3a6 6 0 00-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.400-1.600 1-2.100A6 6 0 0012 3zM9.500 19h5M10.500 21.500h3'/>", "age": "<path class='f' d='M4 21v-7a3 3 0 013-3h10a3 3 0 013 3v7z'/><path d='M4 21v-7a3 3 0 013-3h10a3 3 0 013 3v7zM3 21h18M4 15.500c2 2 3.500-1.500 5.300 0s3.400 1.500 5.400 0 3.300 1.500 5.300 0M12 11V8'/><path class='s' d='M12 2.500c1.500 1.700 1.500 3.300 0 3.700-1.500-.4-1.500-2 0-3.700z'/>", "cup": "<path class='f' d='M7 4h10v6a5 5 0 01-10 0z'/><path d='M7 4h10v6a5 5 0 01-10 0zM7 6H4c0 3 1.500 4.500 3.400 4.800M17 6h3c0 3-1.500 4.500-3.400 4.800M12 15v4M8 20.500h8'/>"};
+const gi=k=>`<svg viewBox="0 0 24 24">${GI[k]}</svg>`;
 const GAMES=[
- ["📅","שחקן היום","שחקן מסתורי אחד ביום, אותו אחד לכולם",()=>whoAmI(true)],
- ["📋","ה-11 שלי","בנו את ה-11 למשחק הקרוב",lineup],
- ["⚽","בינגו שחקנים","מלאו לוח של 16 משבצות",bingo],
- ["❌⭕","איקס עיגול כדורגל","משחק לשניים",tictac],
- ["🕵️","מי בתמונה?","מי השחקן?",()=>quiz(true)],
- ["❓","זיהוי לפי רמזים","8 ניחושים לשחקן",()=>whoAmI()],
- ["🎂","קרב גילאים","צברו רצף",()=>age()]];
+ ["day","שחקן היום","שחקן מסתורי אחד ביום, אותו אחד לכולם",()=>whoAmI(true)],
+ ["xi","ה-11 שלי","בנו את ה-11 למשחק הקרוב",lineup],
+ ["bingo","בינגו שחקנים","מלאו לוח של 16 משבצות",bingo],
+ ["xo","איקס עיגול כדורגל","משחק לשניים",tictac],
+ ["photo","מי בתמונה?","מי השחקן?",()=>quiz(true)],
+ ["clue","זיהוי לפי רמזים","8 ניחושים לשחקן",()=>whoAmI()],
+ ["age","קרב גילאים","צברו רצף",()=>age()]];
 const names=()=>activePlayersList.length?activePlayersList:DEFAULT_PLAYERS;
-root.innerHTML=`<div class="g-two" id="gBar"><select id="gMe" aria-label="מי משחק"><option value="">מי משחק?</option>${names().map(n=>`<option>${esc(n)}</option>`).join("")}</select><button id="gTop">🏆 טבלת שיאים</button></div><div class="g-menu">${GAMES.map((g,k)=>`<button data-g="${k}"><i aria-hidden="true">${g[0]}</i><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}</div><div class="g-head" hidden><button id="gBack">כל המשחקים</button><h2 id="gName"></h2></div><div id="gView"></div>`;
+root.innerHTML=`<div class="g-two" id="gBar"><select id="gMe" aria-label="מי משחק"><option value="">מי משחק?</option>${names().map(n=>`<option>${esc(n)}</option>`).join("")}</select><button id="gTop"><span class="gi gi-cup gi-in">${gi("cup")}</span> טבלת שיאים</button></div><div class="g-menu">${GAMES.map((g,k)=>`<button data-g="${k}"><i class="gi gi-${g[0]}" aria-hidden="true">${gi(g[0])}</i><b>${g[1]}</b><small>${g[2]}</small></button>`).join("")}</div><div class="g-head" hidden><button id="gBack">כל המשחקים</button><h2 id="gName"></h2></div><div id="gView"></div>`;
 const screen=(title)=>{
  $("#gBar").hidden=!!title;$(".g-menu").hidden=!!title;$(".g-head").hidden=!title;$("#gName").textContent=title||"";
  root.scrollIntoView({block:"start"});
@@ -6644,7 +6720,7 @@ const askMe=()=>{const n=savedMe();if(n&&names().includes(n))return setMe(n);if(
 $("#gMe").onchange=e=>setMe(e.target.value);
 $("#gTop").onclick=async()=>{
  screen("טבלת שיאים");view("טוען...");let d;try{d=(await db.ref("league_data/gameScores").once("value")).val()||{}}catch(e){return view("לא הצלחתי לטעון את הטבלה. נסו שוב.")}
- view([["gBingo4","⚽ בינגו: משבצות"],["gBlur","🕵️ תמונה מטושטשת: רצף"],["gWhoPts","❓ מי אני: נקודות"],["gAge","🎂 מי צעיר יותר: רצף"]].map(([k,t])=>`<h3>${t}</h3>`+(Object.entries(d[k]||{}).sort((a,b)=>b[1]-a[1]).map(([n,v],r)=>`<p>${["🥇","🥈","🥉"][r]||r+1} ${esc(n)}: <b>${+v}</b></p>`).join("")||"<p>עוד אין שיאים</p>")).join(""));
+ view([["gBingo4","בינגו: משבצות","bingo"],["gBlur","תמונה מטושטשת: רצף","photo"],["gWhoPts","מי אני: נקודות","clue"],["gAge","מי צעיר יותר: רצף","age"]].map(([k,t,ic])=>`<h3><span class="gi gi-${ic} gi-in">${gi(ic)}</span> ${t}</h3>`+(Object.entries(d[k]||{}).sort((a,b)=>b[1]-a[1]).map(([n,v],r)=>`<p>${["🥇","🥈","🥉"][r]||r+1} ${esc(n)}: <b>${+v}</b></p>`).join("")||"<p>עוד אין שיאים</p>")).join(""));
 };
 document.getElementById("mainTabs").addEventListener("click",ev=>{const v=$("#gMe").value||savedMe();$("#gMe").innerHTML='<option value="">מי משחק?</option>'+(activePlayersList.length?activePlayersList:DEFAULT_PLAYERS).map(n=>`<option ${n===v?"selected":""}>${esc(n)}</option>`).join("")});
 document.getElementById("mainTabs").addEventListener("click",e=>{if(e.target.closest('[data-tab="games"]'))askMe()});
@@ -7724,6 +7800,636 @@ html body .p-card.bn-was-off .p-photo-wrap img{opacity:.55;filter:grayscale(.6)}
 .p-swap.in{background:#0f5132;color:#8ff0bd}.p-swap.out{background:#5b1a1f;color:#ffc2c4}
 @media (max-width:600px){.p-swap{max-width:70px;font-size:.56rem}}
 @media (max-width:600px){html body .p-card .p-photo-wrap .bn-sub-pill.bn-sub-pill{left:-11px!important;bottom:-7px!important;font-size:.5rem;padding:0 3px;border-width:1px;line-height:1.4}}
+</style>
+<style id="designCSS">
+html body .stats-card.lg{padding:6px 0 4px!important;overflow:hidden}
+html body .stats-card.lg{max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+.lg-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 16px 10px}
+html body .lg-top h3{margin:0;font-size:1.15rem;font-weight:900;color:#fff}.lg-top span{font-size:.74rem;color:#8fb1a6}
+.lg-row{display:grid;grid-template-columns:30px minmax(0,1fr) 122px 46px 46px 58px 52px;align-items:center;gap:6px;padding:0 16px 0 14px;min-height:58px;border-top:1px solid rgba(255,255,255,.07);border-inline-start:3px solid transparent}
+.lg-row.lg-head{min-height:30px;font-size:.68rem;font-weight:700;color:#7fa195;background:rgba(0,0,0,.22);border-top:0}
+.lg-row.lead{border-inline-start-color:#e8c468;background:linear-gradient(270deg,rgba(232,196,104,.13),rgba(232,196,104,0) 70%)}
+.lg-n{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;color:#cfe0da}.lg-head .lg-n{color:inherit}
+.lg-rank{text-align:center;font-weight:800;color:#8fb1a6}.lead .lg-rank{color:#e8c468}
+.lg-who{min-width:0;display:flex;flex-direction:column;gap:3px}.lg-who b{font-size:1rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-tags{display:flex;flex-wrap:wrap;gap:3px}.lg-tags em{font-style:normal;font-size:.6rem;font-weight:700;padding:0 6px;border-radius:99px;background:rgba(94,224,174,.13);color:#8fe6c3;line-height:1.7}
+.lg-row .lg-pts{font-size:1.45rem;font-weight:900;color:#fff}.lg-row.lead .lg-pts{color:#f1d27c}
+.lg-row .lg-formc{display:flex;gap:3px;justify-content:center;direction:rtl}
+.lg-f{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:800 .68rem/1 var(--font-mono,monospace);font-style:normal}
+.lg-f.f3{background:#3fd69b;color:#04241a}.lg-f.f1{background:rgba(63,214,155,.22);color:#9df0cd}.lg-f.f0{background:rgba(255,255,255,.07);color:#6f8d83}.lg-f.none{border:1px dashed rgba(255,255,255,.12)}
+.lg-help{padding:10px 16px 8px;border-top:1px solid rgba(255,255,255,.07);font-size:.74rem;color:#8fb1a6}.lg-help summary{cursor:pointer;font-weight:700}.lg-help p{margin:8px 0 0;line-height:1.6}
+@media (max-width:600px){
+ .lg-row{grid-template-columns:22px minmax(0,1fr) 36px 36px 40px;gap:4px;padding:8px 12px 8px 10px;min-height:62px}
+ .lg-row.lg-head{min-height:28px;padding-top:0;padding-bottom:0}
+ .lg-row .lg-accc{display:none}
+ /* on a phone the last five sit under the name */
+ .lg-row .lg-formc{grid-column:2;grid-row:2;justify-content:flex-start;margin-top:-2px}
+ .lg-row .lg-rank{grid-column:1;grid-row:1/span 2}.lg-row .lg-who{grid-column:2;grid-row:1}
+ .lg-row .lg-n{grid-row:1/span 2}.lg-head .lg-formc{display:none}.lg-head>span{grid-row:1!important}
+ .lg-f{width:16px;height:16px;border-radius:5px;font-size:.58rem}
+}
+/* game icons */
+.gi svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+.gi svg .f{fill:currentColor;fill-opacity:.2;stroke:none}.gi svg .s,.gi svg g.s *{fill:currentColor;stroke:none}
+.gi-day{--c:94,224,174}.gi-xi{--c:120,190,255}.gi-bingo{--c:241,205,110}.gi-xo{--c:255,140,130}.gi-photo{--c:186,160,255}.gi-clue{--c:255,176,92}.gi-age{--c:255,143,190}.gi-cup{--c:241,205,110}
+html body .g-menu button i.gi{display:grid!important;place-items:center;width:52px!important;height:52px!important;flex:0 0 52px;border-radius:16px!important;color:rgb(var(--c))!important;background:linear-gradient(145deg,rgba(var(--c),.24),rgba(var(--c),.07))!important;border:1px solid rgba(var(--c),.35)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;padding:0!important}
+html body .g-menu button i.gi svg{width:30px;height:30px}
+.gi-in{display:inline-block;vertical-align:-.28em;color:rgb(var(--c))}.gi-in svg{width:1.3em;height:1.3em}
+</style>
+<style id="v2CSS">
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--av);color:#06201a;font-weight:900;font-size:16px}.av.big{width:62px;height:62px;font-size:28px}
+html:not(#_):not(#__):not(#___) body #playersBar{padding:0!important;overflow:hidden}
+html:not(#_):not(#__):not(#___) body #playersBar .rk-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:14px 16px 12px}
+html:not(#_):not(#__):not(#___) body #playersBar .rk-top h3{margin:0;font-size:1.15rem;font-weight:900;color:#fff}html:not(#_):not(#__):not(#___) body #playersBar .rk-top span{font-size:.74rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #playersBar .rk-hero{margin:0 12px 12px;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#6b5518,#2a2a17 72%);border:1px solid #8d7330}
+.rk-hero-t{flex:1;min-width:0;display:flex;flex-direction:column}.rk-hero-t small{display:flex;align-items:center;gap:5px;color:#f1d98f;font-weight:700;font-size:.75rem}.rk-hero-t b{font-size:1.6rem;font-weight:900;color:#fff}.rk-hero-t span{font-size:.76rem;color:#cdbf8d}
+.rk-hero svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+.rk-hero-p{text-align:center}.rk-hero-p b{display:block;font-size:2.7rem;line-height:1;font-weight:900;color:#ffe29a}.rk-hero-p span{font-size:.74rem;color:#cdbf8d}
+.rk-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.rk-row>b{flex:1;min-width:0;font-size:1rem;color:#fff}.rk-num{width:14px;font-weight:800;color:#8fb1a6;text-align:center}
+.rk-move{width:28px;font-size:.7rem;text-align:center;color:#557267}.rk-move i{font-style:normal}.rk-up{color:#5ee0ae}.rk-down{color:#ff8c82}
+.rk-gap{width:52px;font-size:.74rem;color:#8fb1a6}.rk-pts{width:28px;text-align:center;font-size:1.35rem;font-weight:900;color:#fff}
+/* admin */
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad{display:block!important;padding:12px!important}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad [hidden]{display:none!important}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-tabs{display:flex;gap:6px;background:#081f1b;padding:5px;border-radius:99px;margin-bottom:12px}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-tabs button,html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-chips button{flex:1;min-height:40px;border:0;border-radius:99px;background:rgba(255,255,255,.05);color:#a9c5bc;font:700 .82rem inherit;font-family:inherit;cursor:pointer;padding:0 12px}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-tabs button.on,html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-chips button.on{background:#5ee0ae;color:#05261c}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-card{background:#0b2d27;border:1px solid #1f5a4c;border-radius:20px;padding:16px;max-width:560px;margin:0 auto}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad h3{margin:0 0 4px;font-size:1.1rem;font-weight:900;color:#fff}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad label{display:block;font-size:.75rem;font-weight:700;color:#8fb1a6;margin:14px 0 6px}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad input{width:100%;box-sizing:border-box;height:48px;min-height:48px;border-radius:14px;background:#081f1b;border:1px solid #1f5a4c;color:#eef6f2;padding:0 14px;font:inherit;text-align:right;color-scheme:dark}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-chips{display:flex;gap:6px}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-chips.wrap{flex-wrap:wrap}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-chips.wrap button{flex:1 1 auto}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-when{display:grid;grid-template-columns:3fr 2fr;gap:8px}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-when>div{min-width:0}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-go{width:100%;height:48px;margin-top:16px;border:0;border-radius:14px;background:#5ee0ae;color:#05261c;font:800 .95rem inherit;font-family:inherit;cursor:pointer}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-add{display:flex;gap:8px;margin:12px 0 8px}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-add .ad-go{width:88px;flex:none;margin:0}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-pl{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(255,255,255,.07)}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-pl b{flex:1;color:#fff}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-pl .av{width:30px;height:30px;font-size:14px}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-pl button{width:40px;height:40px;border:0;background:transparent;color:#6f8d83;cursor:pointer;display:grid;place-items:center}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-file{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px 14px;border:1px solid #1f5a4c;border-radius:14px;background:#081f1b;color:#5ee0ae;text-align:right;cursor:pointer;font-family:inherit}
+html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-file b{display:block;color:#fff;font-size:.9rem}html:not(#_):not(#__):not(#___) body #adminPanel .controls-section.ad .ad-file small{display:block;color:#8fb1a6;font-size:.74rem}
+/* game header */
+html:not(#_):not(#__):not(#___) body #gamesSection .g-head{justify-content:flex-start;gap:10px;border:0;padding:0;margin:4px 0 14px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-head #gBack{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;font-size:0;border:0;background:rgba(255,255,255,.07)}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-head #gBack::before{content:"›";font-size:1.6rem;line-height:1}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-head h2{flex:1;margin:0;font-size:1.15rem;color:#fff}
+/* bingo */
+.bn-hearts{display:flex;justify-content:flex-end;gap:4px;margin:0 0 8px}.bn-hearts svg{width:20px;height:20px;fill:none;stroke:#ff7a7a;stroke-width:2}.bn-hearts i.on svg{fill:#ff7a7a}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-card{background:#0b2d27!important;border:1px solid #1f5a4c!important;border-radius:20px;padding:14px 16px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-card em{display:block;font-style:normal;font-size:.75rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-card b{font-size:1.7rem;color:#fff}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-card small{display:flex;justify-content:space-between;color:#8fb1a6;font-size:.75rem}
+.bn-prog{display:block;height:6px;border-radius:9px;background:rgba(255,255,255,.08);margin:10px 0 6px;overflow:hidden}.bn-prog i{display:block;height:100%;background:#5ee0ae;border-radius:9px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo{gap:7px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button{background:#12342d!important;border:1px solid #20554a!important;border-radius:14px!important;font-weight:700}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button.on{background:#5ee0ae!important;border-color:#5ee0ae!important;color:#05261c!important}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button i svg{width:30px;height:30px;fill:none;stroke:#f1cd6e;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button i.bn-v svg{stroke:#05261c;stroke-width:3;width:24px;height:24px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button small{font-size:.66rem;font-weight:800}html:not(#_):not(#__):not(#___) body #gamesSection .g-bingo button.on span{font-size:.6rem;opacity:.75}
+html:not(#_):not(#__):not(#___) body #gamesSection #gWild:not(:disabled){background:rgba(241,205,110,.14);border-color:#8d7330;color:#f1cd6e}
+.g-h i svg{width:26px;height:26px;fill:none;stroke:#f1cd6e;stroke-width:1.700}
+/* age battle */
+html:not(#_):not(#__):not(#___) body #gamesSection .g-big{color:#fff}
+.ag-dots{display:flex;gap:6px;justify-content:center;margin:10px 0 0}.ag-dots i{width:24px;height:6px;border-radius:9px;background:rgba(255,255,255,.1)}.ag-dots i.on{background:#5ee0ae}
+.ag-sub{text-align:center;font-size:.78rem;color:#8fb1a6;margin:6px 0 14px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-two.ag{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative;max-width:560px;margin:0 auto}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-two.ag>button{--c:120,190,255;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 16px;min-width:0;border-radius:22px;border:1px solid rgba(var(--c),.4);background:linear-gradient(180deg,rgba(var(--c),.22),#0b2d27 80%);color:#fff;opacity:1;cursor:pointer}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-two.ag>button[data-a="1"]{--c:255,143,190}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-two.ag>button.on{--c:94,224,174;border:2px solid #5ee0ae}html:not(#_):not(#__):not(#___) body #gamesSection .g-two.ag>button.bad{--c:255,122,122;border:2px solid #ff7a7a}
+.ag-ph{position:relative;width:118px;height:140px;max-width:100%;border-radius:18px;overflow:hidden;background:rgba(var(--c),.18);display:grid;place-items:center}
+.ag-ph u{text-decoration:none;font-size:3rem;font-weight:900;color:rgb(var(--c))}.ag-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}.ag-ph img[hidden]{display:none}
+.ag b{font-size:1.15rem}.ag small{font-size:.76rem;color:#a9c5bc}
+.ag-vs{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:#0e1b19;border:2px solid #f1cd6e;color:#f1cd6e;display:grid;place-items:center;font-weight:900;font-size:.85rem;pointer-events:none}
+/* clues */
+.wa-bar{display:flex;gap:5px;margin-bottom:12px}.wa-bar i{flex:1;height:8px;border-radius:9px;background:rgba(255,255,255,.1)}.wa-bar i.used{background:#ffb05c}.wa-bar i.now,.wa-bar i.win{background:#5ee0ae}
+.wa-card{background:#0b2d27;border:1px solid #1f5a4c;border-radius:20px;padding:14px;text-align:center;margin-bottom:12px}
+.wa-q{width:76px;height:76px;margin:0 auto 8px;border-radius:50%;border:2px dashed #ffb05c;color:#ffb05c;display:grid;place-items:center;font-size:2rem;font-weight:900}
+.wa-pts{display:inline-block;font-size:.74rem;font-weight:800;border-radius:99px;padding:4px 11px;background:rgba(241,205,110,.14);color:#f1cd6e}
+.wa-in{display:flex;gap:8px;margin-top:12px}.wa-in input{flex:1;min-width:0}html:not(#_):not(#__):not(#___) body #gamesSection .wa-in #gGo{width:80px;flex:none;background:#5ee0ae;color:#05261c;font-weight:800;border:0}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#0b2d27;border:1px solid #1f5a4c;border-radius:18px;padding:10px;margin-bottom:10px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-row>b{grid-column:1/-1;text-align:right;color:#fff;font-size:.9rem;padding:0 4px}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-row>i{display:block;font-style:normal;font-weight:800;font-size:.82rem;text-align:center;border-radius:12px;padding:7px 4px;background:#173a32;border:0;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-row>i em{display:block;font-style:normal;font-weight:600;font-size:.62rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #gamesSection .g-row>i.ok{background:#2fae7e}html:not(#_):not(#__):not(#___) body #gamesSection .g-row>i.ok em{color:#d9fff0}html:not(#_):not(#__):not(#___) body #gamesSection .g-row>i.wide{grid-column:1/-1}
+.wa-help{text-align:center;font-size:.74rem;color:#8fb1a6}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const box=document.querySelector(".controls-section.ad"); if(!box) return;
+ const $=id=>document.getElementById(id);
+ window.newVenue="בית";
+ box.addEventListener("click",e=>{
+  const tab=e.target.closest("[data-ad]");
+  if(tab){box.querySelectorAll("[data-ad]").forEach(b=>b.classList.toggle("on",b===tab));box.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==tab.dataset.ad);if(typeof renderAdminPlayers==="function")renderAdminPlayers();return}
+  const chip=e.target.closest("[data-v]"); if(!chip) return;
+  const set=chip.parentElement; set.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===chip));
+  if(set.dataset.set==="venue") window.newVenue=chip.dataset.v; else $("newMatchComp").value=chip.dataset.v;
+ });
+ $("adAdd").addEventListener("click",()=>{
+  const opp=$("adOpp").value.trim(), [y,m,d]=($("adDate").value||"--").split("-");
+  $("newMatchName").value=!opp?"":/ - |–/.test(opp)?opp:"ריאל מדריד - "+opp;
+  $("dsy_new").value=y||""; $("dsm_new").value=m||""; $("dsd_new").value=d||"";
+  const ok=opp&&$("dsy_new").value&&$("dsm_new").value&&$("dsd_new").value;
+  addNewMatch();
+  if(ok){$("adOpp").value="";$("adDate").value="";const btn=$("adAdd");btn.textContent="נוסף ללוח ✓";setTimeout(()=>btn.textContent="הוסף ללוח",2000)}
+ });
+ if(typeof renderAdminPlayers==="function")renderAdminPlayers();
+});
+</script>
+<style id="v4CSS">
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-started{background:rgba(0,0,0,.28)!important;background-image:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-started::before,html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-started::after{content:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget.nmx{background:radial-gradient(120% 90% at 50% 0%,#17614e 0%,#0b2d27 62%)!important;border:1px solid #1f5a4c!important;border-radius:24px!important;padding:16px!important;gap:16px!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget.nmx::before,html:not(#_):not(#__):not(#___) body #headerNextMatchWidget.nmx::after{display:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-label{letter-spacing:0!important;font-size:.82rem!important;font-weight:900!important;color:#5ee0ae!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-top{margin:0!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-teams{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:8px!important;margin:0!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-team{display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important;min-width:0}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-team b{font-size:1.05rem!important;font-weight:900!important;text-align:center}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-teams>span:only-child{grid-column:1/-1;text-align:center}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-teams::before,html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-teams::after{display:none!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-card{width:100%;box-sizing:border-box;margin:0}
+html:not(#_):not(#__):not(#___) body .v4-crest{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);box-shadow:0 0 0 5px rgba(255,255,255,.04)}
+html:not(#_):not(#__):not(#___) body .v4-crest img{width:50px!important;height:50px!important;object-fit:contain;margin:0!important;filter:none}
+html:not(#_):not(#__):not(#___) body .v4-crest em{font-style:normal;font-weight:900;font-size:1.6rem;color:#cfe6dd}
+html:not(#_):not(#__):not(#___) body .v4-crest img:not([style*="none"])+em{display:none}
+html:not(#_):not(#__):not(#___) body .v4-mid{text-align:center}
+html:not(#_):not(#__):not(#___) body .v4-mid strong{display:block;font-size:2.1rem;font-weight:900;line-height:1;direction:ltr;color:#fff;font-variant-numeric:tabular-nums}
+html:not(#_):not(#__):not(#___) body .v4-mid span{display:block;margin-top:7px;font-size:.75rem;line-height:1.45;color:#a9c9be}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget:has(.v4-mid) .nmx-info{display:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-timer{display:flex!important;direction:ltr;justify-content:center;gap:0!important;max-width:none!important;margin:0 auto!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:68px!important;position:relative;text-align:center}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg::before,html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg::after{content:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg+.nmx-seg::before{content:":"!important;display:block!important;position:absolute;left:-4px;top:0;width:8px;height:auto;font-size:1.6rem;font-weight:700;line-height:1.2;color:#3f7d6b;background:none;transform:none}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg b{display:block;font-size:2.1rem!important;font-weight:900!important;line-height:1!important;color:#eef6f2!important;font-variant-numeric:tabular-nums;font-family:inherit!important;background:none!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-seg small{display:block;margin-top:4px;font-size:.7rem!important;color:#7fbfa9!important;background:none!important}
+html:not(#_):not(#__):not(#___) body #hnmWho{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.24);width:100%;box-sizing:border-box}
+html:not(#_):not(#__):not(#___) body #hnmWho[hidden]{display:none}
+html:not(#_):not(#__):not(#___) body .v4-who-t{display:grid;text-align:start;min-width:0}
+html:not(#_):not(#__):not(#___) body .v4-who-t b{font-size:.86rem;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body .v4-who-t small{font-size:.74rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v4-avs{display:flex;flex-wrap:wrap;justify-content:flex-end;padding-inline-start:7px;row-gap:4px}
+html:not(#_):not(#__):not(#___) body .v4-av{width:28px;height:28px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;margin-inline-start:-7px;border:2px solid #0b2d27;font-size:.8rem;font-weight:900;color:#06201a}
+html:not(#_):not(#__):not(#___) body .v4-av.no{background:#0b2d27;border:2px dashed #4b7a6b;color:#6f968a}
+
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-card{background:#0b2d27;border:1px solid #1f5a4c;border-radius:24px;overflow:hidden;color:#eef6f2;text-align:start}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-title{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px 12px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-title b{font-size:1.1rem;font-weight:900}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-title span,html:not(#_):not(#__):not(#___) body #bxInsights .v4-h span{font-size:.74rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tabs{display:flex;gap:4px;margin:0 14px 4px;padding:4px;border-radius:99px;background:#081f1b}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tabs button{flex:1;height:36px;margin:0;border:0;border-radius:99px;background:none;color:#8fb1a6;font:800 .82rem inherit;font-family:inherit;cursor:pointer;box-shadow:none}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tabs button.on{background:#5ee0ae;color:#05261c}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pane{display:none;padding:14px 16px 16px;min-width:0}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pane.on{display:block}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-h b{font-size:.95rem;font-weight:900}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-W{background:#5ee0ae!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-D{background:#f1cd6e!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-L{background:#ff8c82!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-blue{background:#78beff}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-score{display:flex;justify-content:space-between;align-items:flex-end;font-size:.76rem;color:#8fb1a6;margin-bottom:6px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-score b{font-size:1.8rem;font-weight:900;line-height:1}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-g{color:#5ee0ae}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-red{color:#ff8c82}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-bar{display:flex;gap:3px;height:8px;border-radius:9px;overflow:hidden;margin-bottom:12px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m{display:grid;grid-template-columns:24px minmax(0,1fr) auto minmax(0,1fr) 36px 8px;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);cursor:pointer;font-size:.85rem;font-weight:800}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m .v4-end{text-align:end}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m b{font-size:1.1rem;font-weight:900;min-width:48px;text-align:center}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m small{font-size:.7rem;color:#8fb1a6;text-align:end}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-m u{text-decoration:none;color:#6f968a;font-size:1.1rem}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-r,html:not(#_):not(#__):not(#___) body #bxInsights .bx-dot{width:24px;height:24px;min-width:0;padding:0;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:.74rem;font-weight:900;border:0;box-shadow:none}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-dot{cursor:pointer}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-form-row{display:flex;align-items:center;gap:10px;padding:6px 0;margin:0;background:none!important;border:0!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-form-row .bx-name{flex:1;min-width:0;font-size:.88rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body #bxInsights .bx-dots{display:flex;gap:4px;flex:none}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-logo{position:relative;width:28px;height:28px;flex:none;display:grid;place-items:center}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-logo em{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#1a4a3e;font-style:normal;font-size:.72rem;font-weight:900}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tr{display:grid;grid-template-columns:20px 28px minmax(0,1fr) 26px 36px 30px;align-items:center;gap:8px;padding:7px 8px;border-radius:12px;text-align:center;font-size:.76rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tr .v4-tn{text-align:start;color:#eef6f2;font-size:.86rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tr b{font-size:1rem;font-weight:900;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-th{padding-block:0 4px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-th .v4-tn,html:not(#_):not(#__):not(#___) body #bxInsights .v4-th b{font-size:.72rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-us.v4-tr{background:rgba(94,224,174,.13);box-shadow:inset 0 0 0 1px rgba(94,224,174,.4)}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-them.v4-tr{background:rgba(120,190,255,.13);box-shadow:inset 0 0 0 1px rgba(120,190,255,.4)}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-gap{text-align:center;color:#6f968a;line-height:1;padding:2px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-duel{border-radius:18px;background:rgba(0,0,0,.2);padding:12px 10px 10px;margin-bottom:10px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-duel h4{margin:0 0 8px;text-align:center;font-size:.82rem;font-weight:900;color:#f1cd6e}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-duel .v4-bar{height:6px;margin:8px 0 0}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;gap:8px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .md-star{grid-column:1/-1}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star{display:flex!important;flex-direction:column;align-items:center;gap:4px;margin:0;padding:4px!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center;cursor:pointer;min-width:0}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph{width:74px!important;height:74px!important;flex:none;box-shadow:none!important;border:2px solid #5ee0ae!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star.v4-them .bx-ph{border-color:#78beff!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star span{flex:none;display:grid;font-size:.82rem;font-weight:800;direction:ltr;max-width:100%}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star small{font-size:.68rem;color:#8fb1a6;direction:rtl}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star b{font-size:1.8rem!important;font-weight:900;line-height:1.1;color:#5ee0ae!important;font-family:inherit}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star.v4-them b{color:#78beff!important}
+
+@media (min-width:900px){
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget.nmx{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;grid-template-areas:"top top" "teams timer" "teams who" "teams actions"!important;column-gap:28px!important;row-gap:12px!important;padding:18px 24px 22px!important;background:radial-gradient(70% 140% at 72% 0%,#17614e,#0b2d27 65%)!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-top{grid-area:top!important;border:0!important;padding:0!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-teams{grid-area:teams!important;align-self:stretch!important;border-inline-end:1px solid rgba(255,255,255,.1)!important;padding-inline-end:28px!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-timer{grid-area:timer!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget #hnmWho{grid-area:who}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-actions{grid-area:actions!important}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget:not(:has(.v4-mid)) .nmx-info{grid-area:timer}
+html:not(#_):not(#__):not(#___) body .v4-crest{width:96px;height:96px}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .v4-crest img{width:70px!important;height:70px!important}
+html:not(#_):not(#__):not(#___) body .v4-mid strong{font-size:3rem}
+html:not(#_):not(#__):not(#___) body #headerNextMatchWidget .nmx-team b{font-size:1.2rem!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-title{padding:18px 24px 14px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tabs{margin:0 22px 4px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-tabs button{height:42px;font-size:.92rem}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pane{padding:18px 24px 22px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-p-stars.on{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-content:start}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-p-stars .v4-h{grid-column:1/-1}
+}
+</style>
+<style id="v8CSS">
+/* טבלת ניחושים — טלפון */
+html:not(#_):not(#__):not(#___) body .match-mobile-card.v8c{padding:14px 12px 12px!important;border-radius:26px!important;background:#14241f!important;border:1px solid rgba(255,255,255,.06)!important;border-right:3px solid #5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .match-mobile-card.v8c.clasico-card{border-right-color:#ff5a6e!important}
+html:not(#_):not(#__):not(#___) body .v8c .v8-head{display:flex;align-items:center;gap:8px}
+html:not(#_):not(#__):not(#___) body .v8c .v8-head .countdown-badge{margin-inline-start:auto;background:none;border:0;padding:0;font-size:.74rem;text-align:end}
+html:not(#_):not(#__):not(#___) body .v8c .v8-board{display:grid;direction:ltr;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin:14px 0 6px}
+html:not(#_):not(#__):not(#___) body .v8c .v8-team{display:flex;flex-direction:column;align-items:center;gap:6px;direction:rtl;text-align:center;min-width:0}
+html:not(#_):not(#__):not(#___) body .v8c .v8-team b{font-size:.9rem;font-weight:900;line-height:1.2}
+html:not(#_):not(#__):not(#___) body .v8-crest{width:54px;height:54px;display:grid;place-items:center;position:relative}
+html:not(#_):not(#__):not(#___) body .v8-crest img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;margin:0;z-index:1}
+html:not(#_):not(#__):not(#___) body .v8-crest em{font-style:normal;font-weight:900;font-size:1.1rem;width:48px;height:48px;border-radius:50%;background:#1f4a3f;display:grid;place-items:center}
+html:not(#_):not(#__):not(#___) body .v8-crest:has(img) em{visibility:hidden}
+html:not(#_):not(#__):not(#___) body .v8c .v8-board input.actual-in{width:104px!important;max-width:104px!important;height:66px!important;border-radius:20px!important;font-size:1.9rem!important;font-weight:900;text-align:center;direction:ltr;background:transparent!important;border:1px solid #567a70!important;color:#eef6f2!important;opacity:1}
+html:not(#_):not(#__):not(#___) body .v8c .v8-when{text-align:center;font-size:.76rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8c .v8-when b{color:#eef6f2;font-size:.9rem}
+html:not(#_):not(#__):not(#___) body .v8c .v8-notes{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:4px 0 8px;font-size:.72rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8c .v8-notes .api-waiting{display:none}
+html:not(#_):not(#__):not(#___) body .v8c .match-card-predictions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-width:0;min-height:48px;padding:5px 8px!important;border-radius:16px!important;background:rgba(0,0,0,.24)!important;border:1px solid transparent!important;cursor:text;margin:0}
+html:not(#_):not(#__):not(#___) body .v8c .av{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:900;font-style:normal;background:var(--av);color:#06201a!important;margin:0}
+html:not(#_):not(#__):not(#___) body .v8c .pbm-name{flex:1;min-width:0;font-size:.82rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eef6f2!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini input.score-in.score-in{width:50px!important;height:34px!important;min-height:34px!important;padding:0!important;font-size:1.15rem!important;font-weight:900;text-align:center;background:transparent!important;border:0!important;box-shadow:none!important;color:#eef6f2!important;opacity:1}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini input.score-in.score-in:not(:disabled):placeholder-shown{width:62px!important;font-size:.68rem!important;border:1.5px dashed #3f8a72!important;border-radius:9px!important}
+html:not(#_):not(#__):not(#___) body .v8c input.score-in::placeholder{color:#5ee0ae}
+html:not(#_):not(#__):not(#___) body .v8c input.score-in:disabled::placeholder{color:#6f8d83}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini .pts-chip{position:static!important;flex:none;font-size:.68rem!important;font-weight:900;padding:2px 5px!important;border-radius:7px!important;min-width:24px;text-align:center}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-3{background:rgba(94,224,174,.17)!important;border-color:#5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-3 .pts-chip{background:#5ee0ae!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-1{background:rgba(241,205,110,.11)!important;border-color:rgba(241,205,110,.55)!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-1 .pts-chip{background:#f1cd6e!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-0 .pts-chip{background:#41665b!important;color:#06201a!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini.pts-0>*{opacity:.6}
+html:not(#_):not(#__):not(#___) body .v8c .v8-lineup{width:100%;justify-content:center;min-height:42px;margin-top:10px;border-radius:14px!important}
+
+html:not(#_):not(#__):not(#___) body .v8-more{margin-top:8px}
+html:not(#_):not(#__):not(#___) body .v8-more summary{list-style:none;cursor:pointer;text-align:center;font-size:.72rem;font-weight:800;color:#6f968a;padding:4px}
+html:not(#_):not(#__):not(#___) body .v8-more summary::-webkit-details-marker{display:none}
+html:not(#_):not(#__):not(#___) body .v8-more .winners-box{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+
+/* טבלת ניחושים — מחשב */
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th{text-align:center;vertical-align:middle}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th b{display:block;font-size:.8rem;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th small{display:block;font-size:.72rem;color:#8fb1a6;font-weight:700}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th .av{width:32px;height:32px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-style:normal;background:var(--av);color:#06201a}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred{vertical-align:middle;padding:6px 3px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-name{display:none}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-cell{display:flex;justify-content:center;width:100%}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred input.score-in.score-in{width:100%!important;max-width:110px!important;height:64px!important;border-radius:18px!important;font-size:1.3rem!important;font-weight:900;text-align:center;background:rgba(0,0,0,.28)!important;border:1px solid transparent!important;color:#eef6f2!important;opacity:1}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-3 input.score-in.score-in{background:rgba(94,224,174,.18)!important;border:2px solid #5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-1 input.score-in.score-in{background:rgba(241,205,110,.12)!important;border-color:rgba(241,205,110,.6)!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-0 input.score-in.score-in{color:#8aa79d!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pts-chip{position:absolute!important;top:auto!important;bottom:10px;left:50%!important;right:auto!important;transform:translateX(-50%)!important;font-size:.64rem!important;font-weight:900;padding:0 6px!important;border-radius:7px!important;background:#41665b!important;color:#06201a!important;pointer-events:none;z-index:2}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-3 .pts-chip{background:#5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-1 .pts-chip{background:#f1cd6e!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred:is(.pts-0,.pts-1,.pts-3) input.score-in.score-in{padding-bottom:14px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper .c-res .actual-cell{justify-content:center;gap:10px}
+html:not(#_):not(#__):not(#___) body .table-wrapper .c-res .actual-cell .pred-badge{width:38px!important;height:38px!important;object-fit:contain;opacity:1}
+html:not(#_):not(#__):not(#___) body .table-wrapper .c-res input.score-in.actual-in{width:64px!important;max-width:64px!important;height:52px!important;border-radius:16px!important;font-size:1.25rem!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper .v8-more{margin-top:4px}
+html:not(#_):not(#__):not(#___) body .table-wrapper .v8-more summary{text-align:start}
+html:not(#_):not(#__):not(#___) body .table-wrapper .v8-more .winners-box{grid-template-columns:1fr 1fr}
+}
+
+/* ציונים */
+html:not(#_):not(#__):not(#___) body #playerRatingsSection .ratings-panel.v8r{background:#0b2d27!important;border:1px solid #1f5a4c!important;border-radius:24px!important;padding:0!important;overflow:hidden;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body .v8r .v8-top{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 12px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-top b{font-size:1.1rem;font-weight:900}html:not(#_):not(#__):not(#___) body .v8r .v8-top small{font-size:.74rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8r .v8-chips{display:flex;gap:8px;overflow-x:auto;padding:0 14px 12px;scrollbar-width:thin}
+html:not(#_):not(#__):not(#___) body .v8r .v8m{flex:none;min-width:104px;margin:0;padding:8px 12px;border-radius:16px;background:#0f332c;border:1px solid #1f5a4c;color:#eef6f2;font-family:inherit;cursor:pointer;text-align:center}
+html:not(#_):not(#__):not(#___) body .v8r .v8m b{display:block;font-size:1.05rem;font-weight:900}
+html:not(#_):not(#__):not(#___) body .v8r .v8m span{display:block;font-size:.74rem;font-weight:800;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body .v8r .v8m small{display:block;font-size:.64rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8r .v8m.is-selected{background:#5ee0ae;color:#05261c;border-color:#5ee0ae}html:not(#_):not(#__):not(#___) body .v8r .v8m.is-selected small{color:#14503c}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-content{padding:0!important}
+html:not(#_):not(#__):not(#___) body .v8r button.v8-mvp{display:flex;align-items:center;gap:14px;width:calc(100% - 28px);margin:0 14px 12px;padding:16px!important;border-radius:20px!important;background:linear-gradient(135deg,#6b5518,#232a17 70%)!important;border:1px solid #8d7330!important;text-align:start;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body .v8r .v8-mvp-t{flex:1;min-width:0;display:grid;gap:2px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-mvp-t small{font-size:.74rem;font-weight:800;color:#f1d98f}
+html:not(#_):not(#__):not(#___) body .v8r .v8-mvp-t b{font-size:1.25rem;font-weight:900;text-align:right}
+html:not(#_):not(#__):not(#___) body .v8r .v8-mvp strong{font-size:2.5rem;font-weight:900;color:#ffe29a;line-height:1}
+html:not(#_):not(#__):not(#___) body .v8r i{font-style:normal;font-size:.66rem;font-weight:800;border-radius:99px;padding:1px 8px;background:rgba(255,255,255,.09);white-space:nowrap;margin-inline-end:4px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-face{position:relative;width:38px;height:38px;flex:none;border-radius:50%;overflow:hidden;background:#1a4a3e;display:grid;place-items:center}
+html:not(#_):not(#__):not(#___) body .v8r .v8-face em{font-style:normal;font-size:.72rem;font-weight:900;color:#cfe6dd}
+html:not(#_):not(#__):not(#___) body .v8r .v8-face img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;object-position:top;border-radius:50%}
+html:not(#_):not(#__):not(#___) body .v8r .v8-face.big{width:78px;height:78px;border:3px solid #f1cd6e}html:not(#_):not(#__):not(#___) body .v8r .v8-face.big em{font-size:1.3rem}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team-tabs{margin:0 14px 8px!important;padding:4px!important;border-radius:99px!important;background:#081f1b!important;border:0!important;direction:rtl}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team-tabs button{flex:1;min-height:36px;border-radius:99px;font-weight:800;color:#8fb1a6;background:none}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team-tabs button.is-selected{background:#5ee0ae;color:#05261c}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team.v8t{background:none!important;border:0!important;border-radius:0!important;padding:0!important}
+html:not(#_):not(#__):not(#___) body .v8r .v8t header{display:none;justify-content:space-between;align-items:baseline;padding:12px 16px}
+html:not(#_):not(#__):not(#___) body .v8r .v8t header small{font-size:.74rem;color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8r button.ratings-player.v8p{display:flex;align-items:center;gap:10px;width:100%;margin:0;padding:8px 14px!important;background:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.06)!important;border-radius:0!important;color:#eef6f2;text-align:start;transform:none!important}
+html:not(#_):not(#__):not(#___) body .v8r button.v8p:hover{background:rgba(94,224,174,.07)!important}
+html:not(#_):not(#__):not(#___) body .v8r .v8-n{width:18px;flex:none;font-size:.74rem;color:#8fb1a6;text-align:center}
+html:not(#_):not(#__):not(#___) body .v8r .v8-nm{flex:1;min-width:0;display:grid;gap:3px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-nm>b{font-size:.88rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+html:not(#_):not(#__):not(#___) body .v8r .v8-line{display:flex;align-items:center;gap:4px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-track{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+html:not(#_):not(#__):not(#___) body .v8r .v8-track u{display:block;height:100%;text-decoration:none;border-radius:9px}
+html:not(#_):not(#__):not(#___) body .v8r .v8-score{flex:none;width:44px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#06201a}
+html:not(#_):not(#__):not(#___) body .v8r .hi{background:#5ee0ae}html:not(#_):not(#__):not(#___) body .v8r .mid{background:#f1cd6e}html:not(#_):not(#__):not(#___) body .v8r .lo{background:#ff8c82}html:not(#_):not(#__):not(#___) body .v8r .none{background:rgba(255,255,255,.08);color:#8fb1a6}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-more summary{padding:12px;text-align:center;color:#5ee0ae;font-weight:800;font-size:.8rem;cursor:pointer;border:0;border-top:1px solid rgba(255,255,255,.06);border-radius:0;background:none}
+@media (min-width:900px){
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team-tabs{display:none!important}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-teams{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;border-top:1px solid rgba(255,255,255,.08)}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team.v8t{display:block!important;min-width:0}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team.v8t+.ratings-team{border-inline-start:1px solid rgba(255,255,255,.08)!important}
+html:not(#_):not(#__):not(#___) body .v8r .v8t header{display:flex}
+}
+</style>
+<style id="v8fix">
+/* אייקונים/מספרים כפולים מכללים ישנים */
+html:not(#_):not(#__):not(#___) body .v8r .ratings-player::before,html:not(#_):not(#__):not(#___) body .v8r .ratings-player::after{content:none!important;display:none!important}
+html:not(#_):not(#__):not(#___) body .v8r .ratings-team.v8t header{margin:0!important;min-height:0!important;height:auto!important;gap:8px}
+html:not(#_):not(#__):not(#___) body .v8c .pbm-name{font-size:.78rem}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini{gap:4px;padding:5px 6px!important}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini input.score-in.score-in{width:42px!important}
+html:not(#_):not(#__):not(#___) body .v8c .av{width:26px;height:26px}
+@media (min-width:900px){html:not(#_):not(#__):not(#___) body .v8r .ratings-team.v8t header{display:flex!important;justify-content:space-between!important;flex-direction:row!important;padding:12px 16px!important}}
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred:is(.pts-0,.pts-1,.pts-3){border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important;position:relative}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred:is(.pts-0,.pts-1,.pts-3) input.score-in.score-in{height:66px!important;padding:0 0 18px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pts-chip{top:calc(50% + 5px)!important;bottom:auto!important;width:auto!important;height:17px!important;min-width:28px!important;min-height:0!important;line-height:17px!important;display:block!important;text-align:center}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred input.score-in.score-in:not(:disabled):placeholder-shown{border:1.5px dashed #3f8a72!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred input.score-in::placeholder{color:#5ee0ae;opacity:1}
+}
+</style>
+<style id="v8fix2">
+html:not(#_):not(#__):not(#___) body .v8c .v8-head .countdown-badge{height:auto!important;min-height:0!important;width:auto!important;overflow:visible!important;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body .v8c button.v8-lineup{display:flex!important;width:100%!important;max-width:none!important;align-self:stretch!important;justify-self:stretch!important;margin:10px 0 0!important}
+html:not(#_):not(#__):not(#___) body .v8-more:not([open])>.winners-box{display:none!important}
+</style>
+<style id="v8fix3">html:not(#_):not(#__):not(#___) body .v8c .v8-head span.countdown-badge.countdown-badge{background:none!important;border:0!important;padding:0!important;box-shadow:none!important}</style>
+<style id="v9CSS">
+/* טלפון: לוגו משני צדי כל ניחוש */
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av name chip" "sc sc sc";align-items:center;gap:4px 6px;padding:7px 8px!important}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini .av{grid-area:av}html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini .pbm-name{grid-area:name;text-align:right}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini .pts-chip{grid-area:chip}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini .pred-cell{grid-area:sc;display:flex;direction:ltr;justify-content:center;align-items:center;gap:8px;width:100%}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini .pred-cell img{width:24px!important;height:24px!important;object-fit:contain;flex:none;opacity:1;display:block}
+html:not(#_):not(#__):not(#___) body .v8c .pred-box-mini input.score-in.score-in{width:66px!important;flex:none}
+
+@media (min-width:1024px){
+/* שורה אחת רציפה, אותו עיצוב מקצה לקצה */
+html:not(#_):not(#__):not(#___) body .table-wrapper table{border-collapse:separate!important;border-spacing:0 10px!important;width:100%}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr:hover{background:transparent!important;box-shadow:none!important;border:0!important;transform:none!important;outline:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-match,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-date,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-count,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-res,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-win,
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred:is(.pts-0,.pts-1,.pts-3){background:#172a23!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;margin:0!important;height:124px;vertical-align:middle!important;position:relative}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td:first-child{border-radius:0 22px 22px 0!important;border-right:3px solid #5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td:last-child{border-radius:22px 0 0 22px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody td::before,html:not(#_):not(#__):not(#___) body .table-wrapper tbody td::after{display:none!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th{padding:0 1px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-res{padding:0 4px!important}
+
+/* תוצאה וניחושים: אותה יחידה בדיוק — לוגו, תיבה, לוגו */
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-cell,html:not(#_):not(#__):not(#___) body .table-wrapper td.c-res .actual-cell{display:flex!important;direction:ltr;flex-wrap:nowrap;justify-content:center;align-items:center;gap:clamp(1px,.2vw,5px)!important;width:100%;margin:0;padding:0;background:none!important;border:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-cell img,html:not(#_):not(#__):not(#___) body .table-wrapper td.c-res .actual-cell img{display:block!important;width:clamp(13px,1.15vw,24px)!important;height:clamp(13px,1.15vw,24px)!important;object-fit:contain;flex:none;opacity:1!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred input.score-in.score-in,html:not(#_):not(#__):not(#___) body .table-wrapper td.c-res input.score-in.actual-in{flex:0 1 auto;width:clamp(36px,3vw,60px)!important;min-width:36px!important;max-width:60px!important;height:46px!important;padding:0!important;margin:0!important;border-radius:14px!important;font-size:clamp(.92rem,1vw,1.2rem)!important;letter-spacing:0!important;text-align:center;box-sizing:border-box}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred:is(.pts-0,.pts-1,.pts-3) input.score-in.score-in{height:46px!important;padding:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-res input.score-in.actual-in{background:#0c1b17!important;border:2px solid #7fa89b!important;color:#fff!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pts-chip{top:calc(50% + 28px)!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-res>:not(.actual-cell){position:absolute;left:0;right:0;top:calc(50% + 28px);text-align:center;white-space:nowrap}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.c-win{text-align:center}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-win{padding:8px 6px!important}
+}
+</style>
+<style id="v10CSS">
+@media (min-width:1024px){
+/* שם המנחש בתוך כל ריבוע */
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-name{display:block!important;position:absolute!important;left:0;right:0;top:calc(50% - 45px)!important;bottom:auto!important;margin:0!important;padding:0!important;width:auto!important;text-align:center;font-size:.74rem!important;font-weight:800;line-height:16px;color:#a9c8be!important;background:none!important;white-space:nowrap;overflow:hidden;opacity:1!important;transform:none!important}
+/* העמודה שעליה עובדים */
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred.col-on{background:#24493c!important;box-shadow:inset 2px 0 0 #5ee0ae,inset -2px 0 0 #5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred.col-on .pred-name{color:#5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th.col-on{background:#5ee0ae!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th.col-on b,html:not(#_):not(#__):not(#___) body .table-wrapper th.player-th.col-on small{color:#06201a!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-pred input.score-in.score-in:focus{border:2px solid #fff!important;background:#06140f!important}
+}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini:focus-within{box-shadow:0 0 0 2px #5ee0ae!important}
+/* מסכים צרים יותר: נותנים יותר מקום למנחשים */
+@media (min-width:1024px) and (max-width:1699px){
+html:not(#_):not(#__):not(#___) body .table-wrapper table{table-layout:auto!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper th,html:not(#_):not(#__):not(#___) body .table-wrapper tbody td{min-width:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-match,html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-date,html:not(#_):not(#__):not(#___) body .table-wrapper tbody td.c-count{padding-left:3px!important;padding-right:3px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-match{width:13%!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-date{width:6%!important;font-size:.7rem}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-count{width:7%!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-win{width:8%!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-cell{gap:1px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred .pred-cell img{width:clamp(11px,.95vw,16px)!important;height:clamp(11px,.95vw,16px)!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred input.score-in.score-in{width:34px!important;min-width:30px!important;font-size:.86rem!important;border-radius:11px!important}
+}
+</style>
+<script>
+/* סימון אנכי של המנחש שעליו לוחצים */
+(function () {
+    let col = null;
+    const paint = () => {
+        const table = document.querySelector(".table-wrapper table");
+        if (!table) return;
+        table.querySelectorAll(".col-on").forEach(c => c.classList.remove("col-on"));
+        if (col === null) return;
+        table.querySelectorAll("tr").forEach(tr => { const c = tr.cells[col]; if (c && c.matches("td.c-pred, th.player-th")) c.classList.add("col-on"); });
+    };
+    const pick = e => {
+        const box = e.target.closest && e.target.closest(".table-wrapper td.c-pred input.score-in"); // רק לחיצה בתוך הריבוע עצמו
+        const cell = box && box.closest("td");
+        col = cell ? cell.cellIndex : null;
+        paint();
+    };
+    document.addEventListener("click", pick);
+    document.addEventListener("focusin", pick);
+    document.addEventListener("focusout", e => { if (e.target.matches && e.target.matches("td.c-pred input.score-in")) setTimeout(() => { if (!document.activeElement || !document.activeElement.matches("td.c-pred input.score-in")) { col = null; paint(); } }, 0); });
+    new MutationObserver(() => { if (col !== null && !document.querySelector(".table-wrapper .col-on")) paint(); })
+        .observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<style id="v11CSS">
+@media (min-width:1024px){html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred{border-inline-start:1px solid rgba(255,255,255,.09)!important}}
+@media (min-width:1024px) and (max-width:1699px){html:not(#_):not(#__):not(#___) body .table-wrapper td.c-date{width:9%!important}html:not(#_):not(#__):not(#___) body .table-wrapper td.c-match{width:12%!important}html:not(#_):not(#__):not(#___) body .table-wrapper td.c-date input{font-size:.68rem!important}}
+</style>
+<style id="v12CSS">
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph.bx-ph{width:104px!important;height:112px!important;border-radius:24px!important;border:1px solid rgba(94,224,174,.45)!important;border-bottom:3px solid #5ee0ae!important;background:linear-gradient(180deg,#1d5447,#0b251f)!important;margin-bottom:4px}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star.v4-them .bx-ph.bx-ph{border-color:rgba(120,190,255,.45)!important;border-bottom-color:#78beff!important;background:linear-gradient(180deg,#1f4666,#0c1f2e)!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph img{width:100%!important;height:100%!important;border-radius:0!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph img.ph-fm{object-fit:contain!important;object-position:50% 100%!important;top:6%!important;height:94%!important}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph img.ph-cut{object-fit:cover!important;object-position:50% 0!important;transform:scale(1.45);transform-origin:50% 8%}
+html:not(#_):not(#__):not(#___) body #bxInsights .v4-pair .bx-star .bx-ph img.ph-photo{object-fit:cover!important;object-position:50% 15%!important}
+</style>
+<style id="v13CSS">
+@media (min-width:1024px){
+/* גבול ברור בין כל התאים */
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-match,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-date,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-count,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-res,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-win,
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred:is(.pts-0,.pts-1,.pts-3){border-left:2px solid #3d6055!important;border-inline-start-width:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred:is(.pts-0,.pts-1,.pts-3){border-left:2px solid #3d6055!important;border-right:0!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td:last-child{border-left:0!important}
+}
+</style>
+<style id="v14CSS">html:not(#_):not(#__):not(#___) body .v8c .v8-head{flex-wrap:wrap;row-gap:6px}html:not(#_):not(#__):not(#___) body .v8c .v8-head span.countdown-badge.countdown-badge{flex:0 0 auto!important;max-width:100%!important;min-width:max-content!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;margin-inline-start:auto!important;font-size:.74rem!important}</style>
+<style id="v15CSS">@media (min-width:1024px){/* מסגרת לרוחב כל משחק */
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-match,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-date,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-count,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-res,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-win,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td.c-pred:is(.pts-0,.pts-1,.pts-3){border-top:2px solid #5a8d7d!important;border-bottom:2px solid #5a8d7d!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper table{border-spacing:0 14px!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr>td:last-child{border-left:2px solid #5a8d7d!important}}</style>
+<style id="v16CSS">
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr.row-on>td,html:not(#_):not(#__):not(#___) body .table-wrapper tbody tr.row-on>td:is(.c-pred,.c-res,.c-match){background:#2a5747!important;border-top-color:#5ee0ae!important;border-bottom-color:#5ee0ae!important}
+}
+html:not(#_):not(#__):not(#___) body .match-mobile-card.v8c.row-on{background:#21443a!important;box-shadow:0 0 0 3px #5ee0ae!important}
+</style>
+<script>
+/* סימון לרוחב של המשחק הבא אחרי לחיצה על "למשחק הבא" — נשאר עד הלחיצה הבאה */
+(function () {
+    let id = null, at = 0;
+    const paint = () => {
+        const box = id && (document.getElementById("cd_table_" + id) || document.getElementById("card_mobile_" + id));
+        const el = box && (box.closest("tr") || box.closest(".match-mobile-card"));
+        document.querySelectorAll(".row-on").forEach(x => { if (x !== el) x.classList.remove("row-on"); });
+        if (el && !el.classList.contains("row-on")) el.classList.add("row-on");
+    };
+    window.markNextMatch = m => { id = m; at = Date.now(); paint(); };
+    document.addEventListener("click", e => { if (id && Date.now() - at > 300 && !(e.target.closest && e.target.closest("#floatingScrollBtn"))) { id = null; paint(); } });
+    new MutationObserver(() => { if (id && !document.querySelector(".row-on")) paint(); })
+        .observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+<style id="v18CSS">
+/* אדום כשהניחוש לא פגע בכלל */
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-0 input.score-in.score-in{background:rgba(255,110,100,.18)!important;border:1px solid rgba(255,140,130,.8)!important;color:#fff!important}
+html:not(#_):not(#__):not(#___) body .table-wrapper td.c-pred.pts-0 .pts-chip{background:#ff8c82!important;color:#2a0906!important}
+}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini.pts-0{background:rgba(255,110,100,.14)!important;border-color:rgba(255,140,130,.65)!important}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini.pts-0>*{opacity:1}
+html:not(#_):not(#__):not(#___) body .v8c label.pred-box-mini.pts-0 .pts-chip{background:#ff8c82!important;color:#2a0906!important}
+</style>
+<style id="v20CSS">
+/* הסינון והנעילה הם הכותרת של טבלת המשחקים */
+html:not(#_):not(#__):not(#___) body .v20-head{display:grid;gap:8px;margin:14px 0 0!important;padding:12px 12px 10px;background:#0f332b;border:1px solid #2f6a5a;border-bottom:0;border-radius:20px 20px 0 0}
+html:not(#_):not(#__):not(#___) body .v20-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:0 4px}
+html:not(#_):not(#__):not(#___) body .v20-title b{font-size:1.05rem;font-weight:900;color:#eef6f2}
+html:not(#_):not(#__):not(#___) body .v20-title span{font-size:.82rem;font-weight:800;color:#5ee0ae}
+html:not(#_):not(#__):not(#___) body .v20-head #filterBar#filterBar{margin:0!important;max-width:none!important;width:100%}
+html:not(#_):not(#__):not(#___) body .v20-head .top-bar{margin:0!important;padding:0!important}
+html:not(#_):not(#__):not(#___) body .v20-head .top-bar button{margin:0!important}
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___) body .v20-head{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px}
+html:not(#_):not(#__):not(#___) body .v20-head+#mobileCardsContainer+.table-wrapper,html:not(#_):not(#__):not(#___) body .v20-head~.table-wrapper{margin-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important;border-color:#2f6a5a!important}
+}
+@media (max-width:1023px){
+html:not(#_):not(#__):not(#___) body .v20-head{border-bottom:1px solid #2f6a5a;border-radius:20px;margin-bottom:10px!important}
+}
+</style>
+<script>
+(function () {
+    const names = { all: "כל המשחקים", upcoming: "משחקים קרובים", live: "משחקים חיים", ended: "משחקים שהסתיימו", home: "משחקי בית", away: "משחקי חוץ" };
+    const title = document.createElement("div");
+    title.className = "v20-title";
+    title.innerHTML = "<b>טבלת הניחושים</b><span></span>";
+    function sync() {
+        const filter = document.getElementById("filterBar"), lock = document.querySelector(".top-bar"), cards = document.getElementById("mobileCardsContainer");
+        if (!filter || !lock || !cards) return;
+        if (!filter.parentElement.classList.contains("v20-head")) {
+            const head = document.createElement("div");
+            head.className = "v20-head";
+            cards.before(head);
+            head.append(title, filter, lock);
+        }
+        const bar = document.getElementById("xaBar"), head = filter.parentElement;
+        if (bar && bar.parentElement === head) head.before(bar); // פס "הניחושים נסגרים" נשאר מעל הכותרת
+        const text = "מוצגים: " + names[currentFilter] + " (" + getFilteredMatches().length + ")";
+        const span = title.lastElementChild;
+        if (span.textContent !== text) span.textContent = text;
+    }
+    new MutationObserver(() => { try { sync(); } catch (e) {} }).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => { try { sync(); } catch (e) {} });
+})();
+</script>
+<style id="v21CSS">
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-res{display:none}
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-card{display:grid;grid-template-columns:1fr auto;align-items:center;border-radius:22px;padding-bottom:4px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-title{grid-column:1;grid-row:1;padding:14px 18px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-tabs{grid-column:2;grid-row:1;width:460px;margin:10px 0 6px 14px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-grid{grid-column:1/-1;grid-row:2}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h.on{display:grid!important;grid-template-columns:280px repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h.on:not(:has(>:nth-child(10))){grid-template-columns:280px repeat(3,minmax(0,1fr))}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h.on:has(>:nth-child(12)){grid-template-columns:280px repeat(5,minmax(0,1fr))}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-h{display:none!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>:is(.v4-score,.v4-bar){grid-column:1;margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-score{grid-row:1;align-self:end}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-bar{grid-row:2;align-self:start}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-score b{font-size:2.4rem!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m{grid-row:1/span 2;display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:8px;margin:0!important;padding:12px 8px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;background:rgba(0,0,0,.22)!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m:hover{border-color:#5ee0ae!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m>:is(span:not(.v21-res),b,u){display:none!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-res{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;width:100%}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-res>strong{font-size:1.8rem;font-weight:900;line-height:40px;white-space:nowrap}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-t{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-t .v4-logo{width:40px;height:40px;flex:none;display:grid;place-items:center}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-t em{font-style:normal;font-weight:800;font-size:.76rem;text-align:center;line-height:1.2}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v21-t .v4-logo em{font-size:.9rem}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m>small{font-size:.72rem;opacity:.65}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m+div{grid-column:1/-1;order:5}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-h2h>.v4-m+div:empty{display:none}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .v4-form{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .bx-form-row{display:flex!important;flex-direction:column;align-items:center;gap:10px;margin:0!important;padding:14px!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:16px!important;background:rgba(0,0,0,.22)!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .bx-form-row .v4-logo{width:46px;height:46px}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .bx-dots{display:flex;gap:10px}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .bx-dot{width:46px!important;height:46px!important;font-size:1rem!important;border-radius:12px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-form .v4-form~*{grid-column:1/-1}
+html:not(#_):not(#__):not(#___):not(#____) body #bxInsights .v4-p-table{max-width:720px!important;width:100%!important;margin-inline:auto!important}
+/* דירוג: קוביות בשתי שורות */
+html:not(#_):not(#__):not(#___):not(#____) body #tabPanels[data-tab="rank"]>#playersBar{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important;padding:10px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-top{grid-column:1/-1;padding:0 6px!important;margin:0!important}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar :is(.rk-hero,.rk-row){display:flex!important;align-items:center;gap:8px;margin:0!important;padding:6px 12px!important;min-height:44px!important;box-sizing:border-box;min-width:0;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-hero{background:#4a3f17!important;border-color:#c9a84a!important}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .av{width:28px!important;height:28px!important;font-size:.8rem!important;flex:none}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-hero-t{flex:1;min-width:0}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar :is(.rk-hero-t small,.rk-hero-t span,.rk-hero-p span,.rk-gap){display:none!important}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-row>b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar :is(.rk-hero-p b,.rk-pts){font-size:1.15rem!important;font-weight:900}
+}
+@media (min-width:1024px){html:not(#_):not(#__):not(#___):not(#____) body .main-container>header{padding-bottom:0!important;margin-bottom:0!important}}
+</style>
+<style id="v22CSS">
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-num{flex:none;display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;border:2px solid #4f8c7c;border-radius:50%;color:#eef6f2;font-size:.85rem;font-weight:900;line-height:1}
+html:not(#_):not(#__):not(#___):not(#____) body #playersBar .rk-hero .rk-num{border-color:#ffe29a;color:#ffe29a}
+</style>
+<style id="v23CSS">
+@media (min-width:1024px){
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu{gap:10px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button,html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button:is([data-g="0"],[data-g="1"]){display:grid!important;grid-template-columns:auto auto!important;grid-template-rows:auto auto;align-content:center!important;justify-content:center!important;align-items:center!important;column-gap:12px!important;row-gap:2px!important;min-height:72px!important;padding:10px 12px!important;border-radius:16px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button i.gi{grid-row:1/span 2!important;grid-column:1!important;width:42px!important;height:42px!important;flex-basis:42px;border-radius:13px!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button i.gi svg{width:24px;height:24px}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button :is(b,small){grid-column:2!important;text-align:start!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button b{align-self:end;font-size:.95rem!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button small{align-self:start}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection .g-menu button:is([data-g="0"],[data-g="1"]) b{font-size:1.1rem!important}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection #gView{padding-bottom:0}
+html:not(#_):not(#__):not(#___):not(#____) body #gamesSection #gView:empty{display:none}
+html:not(#_):not(#__):not(#___):not(#____) body #tabPanels[data-tab="games"]{margin-bottom:14px!important}
+}
 </style>
 </body>
 </html>
